@@ -25,7 +25,7 @@ export function Header({ hasBooking, onOpenBooking }: HeaderProps) {
                     disabled={!hasBooking}
                     onClick={onOpenBooking}
                 >
-                    Ver mi horario
+                    Seguir reserva
                 </button>
             </div>
         </header>

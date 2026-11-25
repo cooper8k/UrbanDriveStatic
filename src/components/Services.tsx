@@ -61,108 +61,108 @@ function ServicesPage({ bookingLines, onAddService }: ServicesProps) {
                         const isComingSoon = service.price === 'Próximamente';
 
                         return (
-                        <article className={`service-card ${service.featured
-                            ? 'service-card--featured'
-                            : ''
-                            }${isExpanded ? ' service-card--expanded' : ''}`}
-                            key={service.title}
-                        >
-                            <div className="service-card__desktop-image">
-                                <ServiceImage
-                                    image={service.image}
-                                    title={service.title}
-                                />
-                            </div>
-                            <button
-                                className="service-card__mobile-toggle"
-                                type="button"
-                                aria-label={`${isExpanded ? 'Ocultar' : 'Mostrar'} detalles de ${service.title}`}
-                                aria-expanded={isExpanded}
-                                aria-controls={detailsId}
-                                onClick={(event) => {
-                                    if (isExpanded) {
-                                        setExpandedService(null);
-                                        return;
-                                    }
+                            <article className={`service-card ${service.featured
+                                ? 'service-card--featured'
+                                : ''
+                                }${isExpanded ? ' service-card--expanded' : ''}`}
+                                key={service.title}
+                            >
+                                <div className="service-card__desktop-image">
+                                    <ServiceImage
+                                        image={service.image}
+                                        title={service.title}
+                                    />
+                                </div>
+                                <button
+                                    className="service-card__mobile-toggle"
+                                    type="button"
+                                    aria-label={`${isExpanded ? 'Ocultar' : 'Mostrar'} detalles de ${service.title}`}
+                                    aria-expanded={isExpanded}
+                                    aria-controls={detailsId}
+                                    onClick={(event) => {
+                                        if (isExpanded) {
+                                            setExpandedService(null);
+                                            return;
+                                        }
 
-                                    setExpandedService(service.title);
-                                    const card = event.currentTarget.closest('.service-card');
-                                    window.requestAnimationFrame(() => {
-                                        card?.scrollIntoView({
-                                            behavior: 'smooth',
-                                            block: 'start',
+                                        const card = event.currentTarget.closest('.service-card');
+                                        setExpandedService(service.title);
+                                        window.requestAnimationFrame(() => {
+                                            card?.scrollIntoView({
+                                                behavior: 'auto',
+                                                block: 'start',
+                                            });
                                         });
-                                    });
-                                }}
-                            >
-                                <ServiceImage
-                                    image={service.image}
-                                    title={service.title}
-                                />
-                                <span className="service-card__mobile-title">
-                                    {service.title}
-                                </span>
-                            </button>
-                            <div
-                                id={detailsId}
-                                className={`service-card__content${isExpanded ? ' is-expanded' : ''}`}
-                            >
-                                <h2>{service.title}</h2>
+                                    }}
+                                >
+                                    <ServiceImage
+                                        image={service.image}
+                                        title={service.title}
+                                    />
+                                    <span className="service-card__mobile-title">
+                                        {service.title}
+                                    </span>
+                                </button>
+                                <div
+                                    id={detailsId}
+                                    className={`service-card__content${isExpanded ? ' is-expanded' : ''}`}
+                                >
+                                    <h2>{service.title}</h2>
 
-                                <p className="service-card__description">
-                                    {service.description}
-                                </p>
-                                {service.prices && (
-                                    <div className="service-card__prices">
-                                        <p className="service-card__label">
-                                            Valores Segun tamaño:
-                                        </p>
-
-                                        <ul>
-                                            {service.prices?.map((item) => (
-                                                <li key={item.vehicle}>
-                                                    <span>
-                                                        {item.vehicle}
-                                                    </span>
-
-                                                    <strong>
-                                                        {item.price}
-                                                    </strong>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-
-                                {service.price && (
-                                    <p className="service-card__price">
-                                        <strong>{service.price}</strong>
+                                    <p className="service-card__description">
+                                        {service.description}
                                     </p>
-                                )}
+                                    {service.prices && (
+                                        <div className="service-card__prices">
+                                            <p className="service-card__label">
+                                                Valores Segun tamaño:
+                                            </p>
 
-                                {service.title ===
-                                    'Servicio a domicilio' && (
-                                        <p className="service-card__note">
-                                            El recargo depende de la ubicación.
+                                            <ul>
+                                                {service.prices?.map((item) => (
+                                                    <li key={item.vehicle}>
+                                                        <span>
+                                                            {item.vehicle}
+                                                        </span>
+
+                                                        <strong>
+                                                            {item.price}
+                                                        </strong>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+
+                                    {service.price && (
+                                        <p className="service-card__price">
+                                            <strong>{service.price}</strong>
                                         </p>
                                     )}
-                                <div className="service-card__actions">
-                                    <button
-                                        className="service-card__book-button"
-                                        type="button"
-                                        disabled={isComingSoon || isBooked}
-                                        onClick={() => onAddService(service.title)}
-                                    >
-                                        {isComingSoon
-                                            ? 'Próximamente'
-                                            : isBooked
-                                                ? 'Agendado'
-                                                : 'Agendar'}
-                                    </button>
-                                </div>
-                            </div>
 
-                        </article>
+                                    {service.title ===
+                                        'Servicio a domicilio' && (
+                                            <p className="service-card__note">
+                                                El recargo depende de la ubicación.
+                                            </p>
+                                        )}
+                                    <div className="service-card__actions">
+                                        <button
+                                            className="service-card__book-button"
+                                            type="button"
+                                            disabled={isComingSoon || isBooked}
+                                            onClick={() => onAddService(service.title)}
+                                        >
+                                            {isComingSoon
+                                                ? 'Próximamente'
+                                                : isBooked
+                                                    ? 'Reservado'
+                                                    : 'Reservar'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </article>
                         );
                     })}
 

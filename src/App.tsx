@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import './App.css'
 import { Header } from './components/Header'
+import Footer from './components/Footer'
 import BookingModal from './components/BookingModal'
 import Services from './components/Services'
 import { services } from './data/services'
@@ -55,6 +56,7 @@ function App() {
           onClose={closeBooking}
         />
       )}
+      <Footer />
     </>
   )
 }

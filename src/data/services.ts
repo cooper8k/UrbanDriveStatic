@@ -43,7 +43,7 @@ export const services: Service[] = [
         title: 'Lavado de tapiz de asientos',
         description:
             'Limpieza profunda de los asientos para eliminar suciedad, manchas y malos olores.',
-        price: '$15.000',
+        price: '$25.000',
         image: lavadoAsientos
 
         // image: '/images/tapiz-asientos.jpg',
@@ -52,7 +52,7 @@ export const services: Service[] = [
         title: 'Lavado de tapiz de piso',
         description:
             'Limpieza especializada del piso y alfombras interiores de tu vehículo.',
-        price: '$15.000',
+        price: '$25.000',
         image: lavadoTapiz
 
         // image: '/images/tapiz-piso.jpg',
@@ -61,7 +61,7 @@ export const services: Service[] = [
         title: 'Lavado de motor',
         description:
             'Limpieza cuidadosa del compartimento del motor para mantenerlo libre de suciedad y grasa.',
-        price: '$15.000',
+        price: '$25.000',
         image: lavadoMotor,
     },
 

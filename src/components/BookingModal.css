@@ -85,8 +85,7 @@
     gap: 4px;
 }
 
-.booking-item__info span,
-.booking-field small {
+.booking-item__info span {
     color: var(--booking-muted);
     font-size: 0.92rem;
 }
@@ -204,15 +203,6 @@
 .booking-sector-list button.is-selected {
     border: 2px solid var(--booking-accent);
     background: var(--booking-accent-soft);
-}
-
-.booking-option-grid button span:last-child {
-    display: grid;
-    gap: 3px;
-}
-
-.booking-option-grid small {
-    color: var(--booking-muted);
 }
 
 .booking-sector-list {
