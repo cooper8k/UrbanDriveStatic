@@ -57,6 +57,7 @@
     border-radius: 16px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
     transition:
+        background-color 1.5s ease,
         transform 180ms ease,
         border-color 180ms ease,
         box-shadow 180ms ease;
@@ -70,6 +71,14 @@
 
 .service-card--featured {
     border-color: rgba(224, 237, 78, 0.85);
+}
+
+.service-card__desktop-image {
+    display: contents;
+}
+
+.service-card__mobile-toggle {
+    display: none;
 }
 
 /* Imagen real */
@@ -111,7 +120,47 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 30px;
+    padding: 30px 30px 12px;
+}
+
+.service-card__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.service-card__book-button {
+    min-width: 112px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 13px;
+    background: #026be3;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.service-card__book-button:hover:not(:disabled) {
+    background: #026be3;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(74, 29, 43, .24);
+}
+
+.service-card__book-button:focus-visible {
+    outline: 3px solid #067eba;
+    outline-offset: 3px;
+}
+
+.service-card__book-button:disabled {
+    background: #555d66;
+    color: #c3ccd9;
+    box-shadow: none;
+    cursor: not-allowed;
 }
 
 .service-card__content h2 {
@@ -201,7 +250,7 @@
 /* Celulares */
 @media (max-width: 600px) {
     .service-page {
-        padding: 56px 0 72px;
+        padding: 56px 16px 72px;
     }
 
     .service-heading {
@@ -223,6 +272,24 @@
 
     .service-card {
         display: block;
+        scroll-margin-top: 100px;
+    }
+
+    .service-card--expanded {
+        background-color: #00254e95;
+    }
+
+    .service-card__desktop-image {
+        display: none;
+    }
+
+    .service-card__mobile-toggle {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        overflow: hidden;
+        background: transparent;
+        text-align: left;
     }
 
     .service-card_image,
@@ -233,12 +300,26 @@
         max-height: none;
     }
 
+    .service-card__mobile-title {
+        width: 100%;
+        padding: 16px 20px;
+        color: #ffffff;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
     .service-card__content {
-        padding: 24px 20px 30px;
+        display: none;
+        padding: 24px 20px 12px;
+    }
+
+    .service-card__content.is-expanded {
+        display: flex;
     }
 
     .service-card__content h2 {
-        font-size: 1.45rem;
+        display: none;
     }
 
     .service-card__description {

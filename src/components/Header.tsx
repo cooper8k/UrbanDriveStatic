@@ -1,6 +1,12 @@
 import logo from '../assets/IconoUrbanDrive.png'
 import '../components/Header.css'
-export function Header() {
+
+type HeaderProps = {
+    hasBooking: boolean
+    onOpenBooking: () => void
+}
+
+export function Header({ hasBooking, onOpenBooking }: HeaderProps) {
     return (
         <header>
             <div className="header-container">
@@ -13,7 +19,12 @@ export function Header() {
                     </div>
                 </div>
 
-                <button className="ver-pedido" type="button" disabled>
+                <button
+                    className="ver-pedido"
+                    type="button"
+                    disabled={!hasBooking}
+                    onClick={onOpenBooking}
+                >
                     Ver mi horario
                 </button>
             </div>

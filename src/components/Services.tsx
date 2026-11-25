@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { services } from "../data/services";
+import type { BookingLine } from "../data/booking";
 import './Services.css'
 
 function ServiceImage({
@@ -16,14 +18,22 @@ function ServiceImage({
     }
 
     return (
-        <div
+        <span
             className="service-card_placeholder"
+            role="img"
             aria-label={`Imagen de ${title}`}>
-        </div>
+        </span>
     )
 }
 
-function ServicesPage() {
+type ServicesProps = {
+    bookingLines: BookingLine[]
+    onAddService: (serviceTitle: string) => void
+}
+
+function ServicesPage({ bookingLines, onAddService }: ServicesProps) {
+    const [expandedService, setExpandedService] = useState<string | null>(null);
+
     return (
         <main className="service-page-shell">
             <section
@@ -42,18 +52,61 @@ function ServicesPage() {
                     </p>
                 </div>
                 <div className="service-grid">
-                    {services.map((service) => (
+                    {services.map((service, index) => {
+                        const isExpanded = expandedService === service.title;
+                        const detailsId = `service-card-details-${index}`;
+                        const isBooked = bookingLines.some(
+                            (line) => line.serviceTitle === service.title
+                        );
+                        const isComingSoon = service.price === 'Próximamente';
+
+                        return (
                         <article className={`service-card ${service.featured
                             ? 'service-card--featured'
                             : ''
-                            }`}
+                            }${isExpanded ? ' service-card--expanded' : ''}`}
                             key={service.title}
                         >
-                            <ServiceImage
-                                image={service.image}
-                                title={service.title}
-                            />
-                            <div className="service-card__content">
+                            <div className="service-card__desktop-image">
+                                <ServiceImage
+                                    image={service.image}
+                                    title={service.title}
+                                />
+                            </div>
+                            <button
+                                className="service-card__mobile-toggle"
+                                type="button"
+                                aria-label={`${isExpanded ? 'Ocultar' : 'Mostrar'} detalles de ${service.title}`}
+                                aria-expanded={isExpanded}
+                                aria-controls={detailsId}
+                                onClick={(event) => {
+                                    if (isExpanded) {
+                                        setExpandedService(null);
+                                        return;
+                                    }
+
+                                    setExpandedService(service.title);
+                                    const card = event.currentTarget.closest('.service-card');
+                                    window.requestAnimationFrame(() => {
+                                        card?.scrollIntoView({
+                                            behavior: 'smooth',
+                                            block: 'start',
+                                        });
+                                    });
+                                }}
+                            >
+                                <ServiceImage
+                                    image={service.image}
+                                    title={service.title}
+                                />
+                                <span className="service-card__mobile-title">
+                                    {service.title}
+                                </span>
+                            </button>
+                            <div
+                                id={detailsId}
+                                className={`service-card__content${isExpanded ? ' is-expanded' : ''}`}
+                            >
                                 <h2>{service.title}</h2>
 
                                 <p className="service-card__description">
@@ -93,12 +146,29 @@ function ServicesPage() {
                                             El recargo depende de la ubicación.
                                         </p>
                                     )}
+                                <div className="service-card__actions">
+                                    <button
+                                        className="service-card__book-button"
+                                        type="button"
+                                        disabled={isComingSoon || isBooked}
+                                        onClick={() => onAddService(service.title)}
+                                    >
+                                        {isComingSoon
+                                            ? 'Próximamente'
+                                            : isBooked
+                                                ? 'Agendado'
+                                                : 'Agendar'}
+                                    </button>
+                                </div>
                             </div>
 
                         </article>
-                    ))}
+                        );
+                    })}
 
                 </div>
+
+
 
             </section>
         </main>
