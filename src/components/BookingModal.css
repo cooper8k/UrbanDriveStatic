@@ -377,6 +377,12 @@
     font-weight: 600;
 }
 
+.booking-required-service {
+    color: #ff8291;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
 .booking-submit {
     min-height: 54px;
     border-radius: 14px;
@@ -388,6 +394,15 @@
 
 .booking-submit:hover {
     background: var(--booking-accent);
+}
+
+.booking-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.booking-submit:disabled:hover {
+    background: var(--booking-accent-strong);
 }
 
 @media (max-width: 600px) {

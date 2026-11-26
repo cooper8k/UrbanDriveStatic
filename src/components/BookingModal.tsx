@@ -14,6 +14,8 @@ type BookingModalProps = {
 
 type PaymentMethod = 'transfer' | 'cash'
 
+const REQUIRED_SERVICE_TITLE = 'Lavado Gold'
+
 function priceAmount(price: string): number | null {
     const digits = price.match(/\d[\d.]*/)
     return digits ? Number(digits[0].replace(/\./g, '')) : null
@@ -88,6 +90,9 @@ function BookingModal({
         line,
         service: services.find((item) => item.title === line.serviceTitle),
     })).filter((item): item is { line: BookingLine; service: (typeof services)[number] } => Boolean(item.service))
+    const hasGoldWash = bookingLines.some(
+        (line) => line.serviceTitle === REQUIRED_SERVICE_TITLE
+    )
 
     const lineTotals = selectedServices.map(({ line, service }) => {
         const price = service.prices
@@ -148,6 +153,8 @@ function BookingModal({
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
+        if (!hasGoldWash) return
+
         if (!date) {
             setDateError('Selecciona una fecha para continuar.')
             setIsCalendarOpen(true)
@@ -290,6 +297,15 @@ function BookingModal({
                                 ))}
                             </select>
                         </label>
+                    )}
+                    {!hasGoldWash && (
+                        <p
+                            id="booking-required-service"
+                            className="booking-required-service"
+                            role="status"
+                        >
+                            Agrega {REQUIRED_SERVICE_TITLE} para poder enviar la reserva.
+                        </p>
                     )}
 
                     <fieldset className="booking-fieldset">
@@ -491,7 +507,12 @@ function BookingModal({
                     <p className="booking-confirmation">
                         ✓ Te confirmaremos la hora disponible por WhatsApp.
                     </p>
-                    <button className="booking-submit" type="submit">
+                    <button
+                        className="booking-submit"
+                        type="submit"
+                        disabled={!hasGoldWash}
+                        aria-describedby={!hasGoldWash ? 'booking-required-service' : undefined}
+                    >
                         Enviar por WhatsApp
                     </button>
                 </form>
