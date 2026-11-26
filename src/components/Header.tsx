@@ -20,7 +20,7 @@ export function Header({ hasBooking, onOpenBooking }: HeaderProps) {
                 </div>
 
                 <button
-                    className="ver-pedido"
+                    className={`ver-pedido${hasBooking ? ' ver-pedido--activo' : ''}`}
                     type="button"
                     disabled={!hasBooking}
                     onClick={onOpenBooking}

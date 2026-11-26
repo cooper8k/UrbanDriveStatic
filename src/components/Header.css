@@ -73,12 +73,47 @@ header {
     white-space: nowrap;
     cursor: pointer;
     transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.ver-pedido::before,
+.ver-pedido::after {
+    content: '';
+    position: absolute;
+    top: -80%;
+    left: -60%;
+    width: 36%;
+    height: 260%;
+    background: linear-gradient(100deg,
+            transparent,
+            rgba(255, 255, 255, .65),
+            transparent);
+    transform: rotate(25deg);
+    pointer-events: none;
+}
+
+.ver-pedido--activo::before {
+    animation: reflejo 700ms ease;
 }
 
 .ver-pedido:hover:not(:disabled) {
-    background: #026be3;
     transform: translateY(-1px);
     box-shadow: 0 6px 14px rgba(74, 29, 43, .24);
+}
+
+.ver-pedido:hover:not(:disabled)::after {
+    animation: reflejo 700ms ease;
+}
+
+@keyframes reflejo {
+    from {
+        left: -60%;
+    }
+
+    to {
+        left: 150%;
+    }
 }
 
 .ver-pedido:focus-visible {
@@ -93,6 +128,12 @@ header {
     cursor: not-allowed;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .ver-pedido--activo::before,
+    .ver-pedido:hover:not(:disabled)::after {
+        animation: none;
+    }
+}
 
 @media (min-width:768px) {
     .header-container {

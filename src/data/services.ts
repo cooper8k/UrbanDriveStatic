@@ -4,6 +4,7 @@ import lavadoAsientos from '../assets/lavado-asientos.jpg'
 import lavadoAuto from '../assets/fondoBody.jpg'
 import pulidoFocos from '../assets/pulido.webp'
 import LavadoCasa from '../assets/LavadoCasa.jpg'
+import LavadoTecho from '../assets/techo.webp'
 
 export type VehiclePrice = {
     vehicle: string
@@ -42,7 +43,7 @@ export const services: Service[] = [
     {
         title: 'Lavado de tapiz de asientos',
         description:
-            'Limpieza profunda de los asientos para eliminar suciedad, manchas y malos olores.',
+            'Limpieza profunda de los asientos para remover suciedad, manchas y malos olores acumulados por el uso diario. Ayuda a renovar la apariencia del interior y a dejar una sensación más fresca y agradable en tu vehículo.',
         price: '$25.000',
         image: lavadoAsientos
 
@@ -51,16 +52,25 @@ export const services: Service[] = [
     {
         title: 'Lavado de tapiz de piso',
         description:
-            'Limpieza especializada del piso y alfombras interiores de tu vehículo.',
+            'Limpieza especializada de alfombras y superficies textiles del piso para retirar polvo, tierra y suciedad acumulada. Ideal para refrescar el interior y mantenerlo más limpio y cuidado.',
         price: '$25.000',
         image: lavadoTapiz
 
         // image: '/images/tapiz-piso.jpg',
     },
     {
+        title: 'Lavado de tapiz de techo',
+        description:
+            'Limpieza cuidadosa del tapiz del techo para ayudar a retirar manchas y suciedad, mejorando la apariencia del interior de tu vehículo. Se realiza con atención para cuidar esta superficie delicada.',
+        price: '$25.000',
+        image: LavadoTecho
+
+        // image: '/images/tapiz-piso.jpg',
+    },
+    {
         title: 'Lavado de motor',
         description:
-            'Limpieza cuidadosa del compartimento del motor para mantenerlo libre de suciedad y grasa.',
+            'Limpieza cuidadosa del compartimento del motor para retirar suciedad y grasa acumulada. Un servicio pensado para mantener esta área más ordenada y limpia, realizado con precaución para cuidar sus componentes.',
         price: '$25.000',
         image: lavadoMotor,
     },
@@ -68,14 +78,14 @@ export const services: Service[] = [
     {
         title: 'Pulido de focos',
         description:
-            'Restauración y pulido de los focos para mejorar su apariencia, brillo y visibilidad.',
+            'Próximamente: restauración y pulido de focos para mejorar su transparencia y apariencia. Un buen mantenimiento puede ayudar a recuperar su brillo y contribuir a una mejor visibilidad.',
         price: 'Próximamente',
         image: pulidoFocos,
     },
     {
         title: 'Servicio a domicilio',
         description:
-            'Vamos hasta donde estés para realizar el servicio de lavado de tu vehículo.',
+            'Llevamos el servicio de lavado hasta donde estés para que puedas cuidar tu vehículo sin desplazarte. Consulta disponibilidad, cobertura y valores según tu ubicación.',
         price: 'Consultar',
         image: LavadoCasa
 
