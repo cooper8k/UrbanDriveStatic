@@ -46,6 +46,7 @@ function App() {
       <Services
         bookingLines={bookingLines}
         onAddService={addService}
+        onRemoveService={removeService}
       />
       {isBookingOpen && (
         <BookingModal

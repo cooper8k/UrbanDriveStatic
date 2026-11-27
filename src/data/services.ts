@@ -36,6 +36,7 @@ export const services: Service[] = [
             { vehicle: 'Sedán / Hatchback', price: '$25.000' },
             { vehicle: 'SUV / Camioneta', price: '$30.000' },
             { vehicle: '3 corridas / XL', price: '$35.000' },
+
         ],
 
     },

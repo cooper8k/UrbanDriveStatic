@@ -151,6 +151,11 @@
     box-shadow: 0 6px 14px rgba(74, 29, 43, .24);
 }
 
+.service-card__book-button.is-booked {
+    background: #555d66;
+    color: #c3ccd9;
+}
+
 .service-card__book-button:focus-visible {
     outline: 3px solid #067eba;
     outline-offset: 3px;

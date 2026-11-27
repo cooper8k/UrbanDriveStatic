@@ -29,9 +29,14 @@ function ServiceImage({
 type ServicesProps = {
     bookingLines: BookingLine[]
     onAddService: (serviceTitle: string) => void
+    onRemoveService: (serviceTitle: string) => void
 }
 
-function ServicesPage({ bookingLines, onAddService }: ServicesProps) {
+function ServicesPage({
+    bookingLines,
+    onAddService,
+    onRemoveService,
+}: ServicesProps) {
     const [expandedService, setExpandedService] = useState<string | null>(null);
 
     return (
@@ -148,15 +153,18 @@ function ServicesPage({ bookingLines, onAddService }: ServicesProps) {
                                         )}
                                     <div className="service-card__actions">
                                         <button
-                                            className="service-card__book-button"
+                                            className={`service-card__book-button${isBooked ? ' is-booked' : ''}`}
                                             type="button"
-                                            disabled={isComingSoon || isBooked}
-                                            onClick={() => onAddService(service.title)}
+                                            disabled={isComingSoon}
+                                            aria-pressed={isBooked}
+                                            onClick={() => isBooked
+                                                ? onRemoveService(service.title)
+                                                : onAddService(service.title)}
                                         >
                                             {isComingSoon
                                                 ? 'Próximamente'
                                                 : isBooked
-                                                    ? 'Reservado'
+                                                    ? 'Quitar reserva'
                                                     : 'Reservar'}
                                         </button>
                                     </div>
