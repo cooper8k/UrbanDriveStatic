@@ -5,4 +5,4 @@ export type BookingLine = {
 
 export const bookingWhatsAppNumber = '56954954712'
 
-export const serviceSectors = ['La Ligua', 'El Melón'] as const
+export const serviceSectors = ['Longotoma', 'El Melón'] as const
