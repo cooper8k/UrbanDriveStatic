@@ -3,7 +3,6 @@ import lavadoTapiz from '../assets/tapiz.webp'
 import lavadoAsientos from '../assets/lavado-asientos.jpg'
 import lavadoAuto from '../assets/fondo-960.webp'
 import pulidoFocos from '../assets/pulido.webp'
-import LavadoCasa from '../assets/LavadoCasa.jpg'
 import LavadoTecho from '../assets/techo.webp'
 
 export type VehiclePrice = {
