@@ -1,36 +1,47 @@
+/* =========================================================
+   Services.css — Página de servicios y sus tarjetas
+   ========================================================= */
+
+/* Contenedor exterior de la página (ocupa todo el ancho) */
 .service-page-shell {
     width: 100%;
 }
 
+/* Sección de servicios: centrada y con un ancho máximo para que no
+   se estire demasiado en pantallas grandes */
 .service-page {
     width: 100%;
     max-width: 1250px;
-    margin: 0 auto;
-    padding: 72px 20px 100px;
+    margin: 0 auto;              /* Centra horizontalmente */
+    padding: 72px 20px 100px;    /* Arriba / lados / abajo */
 }
 
+/* Bloque del título de la página ("Nuestros servicios") */
 .service-heading {
     max-width: 760px;
     margin: 0 auto 48px;
     text-align: center;
 }
 
+/* Texto pequeño sobre el título ("URBANDRIVE") */
 .service-eyebrow {
     margin: 0 0 12px;
     color: #4e91ed;
     font-size: 0.9rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.14em;      /* Letras separadas */
+    text-transform: uppercase;   /* Todo en mayúsculas */
 }
 
+/* Título principal: su tamaño se adapta al ancho de la pantalla */
 .service-heading h1 {
     margin: 0;
     color: #ffffff;
-    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-size: clamp(2.2rem, 5vw, 3.8rem); /* Mínimo 2.2rem, ideal 5% del ancho, máximo 3.8rem */
     line-height: 1.1;
 }
 
+/* Párrafo de introducción bajo el título */
 .services-intro {
     margin: 18px auto 0;
     color: #c3ccd9;
@@ -38,59 +49,130 @@
     line-height: 1.6;
 }
 
-/* Contenedor de las tarjetas */
+/* Contenedor de las tarjetas: 2 columnas del mismo ancho */
 .service-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
+    gap: 32px;                   /* Espacio entre tarjetas */
     margin-top: 40px;
 }
 
-/* Tarjeta individual */
+/* ---------------------------------------------------------
+   Tarjeta individual
+   --------------------------------------------------------- */
 .service-card {
+    --card-accent: 78, 145, 237;   /* Color de acento de la tarjeta (azul) en formato R, G, B.
+                                      Se usa con rgb()/rgba() en bordes, brillos y líneas.
+                                      La tarjeta Gold lo cambia a dorado. */
+    position: relative;            /* Referencia para la barra superior y la etiqueta "Más popular" */
     display: grid;
-    grid-template-columns: minmax(180px, 38%) 1fr;
+    grid-template-columns: minmax(180px, 38%) 1fr; /* Imagen a la izquierda (38%), contenido a la derecha */
     min-height: 280px;
-    overflow: hidden;
-    background: #171c22;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-    transition:
+    overflow: hidden;              /* Recorta la imagen con las esquinas redondeadas */
+    background:
+        radial-gradient(120% 80% at 100% 0%,      /* Brillo del color de acento en la esquina superior derecha */
+            rgba(var(--card-accent), 0.14),
+            transparent 60%),
+        linear-gradient(160deg, #1b222b 0%, #12161c 100%); /* Fondo oscuro en degradado */
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.35),           /* Sombra exterior */
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);   /* Línea de luz interior en el borde superior */
+    isolation: isolate;            /* Crea su propia "capa" para que los z-index internos no se mezclen con otras tarjetas */
+    transition:                    /* Cambios suaves al pasar el mouse */
         background-color 1.5s ease,
-        transform 180ms ease,
-        border-color 180ms ease,
-        box-shadow 180ms ease;
+        transform 250ms cubic-bezier(.2, .8, .2, 1),
+        border-color 250ms ease,
+        box-shadow 250ms ease;
 }
 
+/* Barra de acento superior: línea de color que se desvanece a los lados */
+.service-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;             /* Pegada arriba, de lado a lado */
+    height: 3px;
+    z-index: 3;                    /* Por encima de la imagen */
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(var(--card-accent), 0.95),
+            transparent);
+    opacity: 0.5;                  /* Tenue en reposo */
+    transition: opacity 250ms ease;
+}
+
+/* Al pasar el mouse: la tarjeta sube, el borde se colorea y aparece un resplandor */
 .service-card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(78, 145, 237, 0.75);
-    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.4);
+    transform: translateY(-6px);
+    border-color: rgba(var(--card-accent), 0.6);
+    box-shadow:
+        0 22px 45px rgba(0, 0, 0, 0.45),           /* Sombra más grande (parece que flota) */
+        0 0 0 1px rgba(var(--card-accent), 0.25),  /* Segundo borde fino de color */
+        0 0 40px rgba(var(--card-accent), 0.18);   /* Resplandor alrededor */
 }
 
+/* Al pasar el mouse la barra superior se ilumina por completo */
+.service-card:hover::before {
+    opacity: 1;
+}
+
+/* Tarjeta destacada (Lavado Gold): cambia el acento a dorado */
 .service-card--featured {
-    border-color: rgba(224, 237, 78, 0.85);
+    --card-accent: 245, 197, 66;   /* Dorado: todo lo que usa --card-accent pasa a dorado */
+    border-color: rgba(245, 197, 66, 0.55);
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.35),
+        0 0 30px rgba(245, 197, 66, 0.12);         /* Brillo dorado permanente */
 }
 
+/* Etiqueta "★ Más popular" en la esquina superior izquierda de la tarjeta Gold */
+.service-card--featured::after {
+    content: "★ Más popular";      /* El texto se define aquí mismo en el CSS */
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 3;                    /* Por encima de la imagen */
+    padding: 6px 12px;
+    border-radius: 999px;          /* Forma de píldora */
+    background: linear-gradient(135deg, #ffd86b, #d9a21b);
+    color: #2b1d00;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 6px 16px rgba(217, 162, 27, 0.45);
+    pointer-events: none;          /* No bloquea clics sobre la imagen */
+}
+
+/* En computador: el contenedor de la imagen "desaparece" y la imagen
+   pasa a ser hija directa del grid de la tarjeta (columna izquierda) */
 .service-card__desktop-image {
     display: contents;
 }
 
+/* El botón desplegable solo existe en celular; en computador se oculta */
 .service-card__mobile-toggle {
     display: none;
 }
 
-/* Imagen real */
+/* Imagen real del servicio */
 .service-card_image {
     display: block;
     width: 100%;
     height: 100%;
     min-height: 280px;
-    object-fit: cover;
+    object-fit: cover;             /* Llena el espacio recortando lo que sobre, sin deformar */
+    transition: transform 600ms cubic-bezier(.2, .8, .2, 1), filter 600ms ease;
 }
 
-/* Espacio temporal para tarjetas sin imagen */
+/* Zoom suave de la imagen al pasar el mouse, con colores más vivos */
+.service-card:hover .service-card_image {
+    transform: scale(1.06);
+    filter: saturate(1.15) brightness(1.05);
+}
+
+/* Espacio temporal para tarjetas sin imagen: degradado azul con rayas diagonales */
 .service-card_placeholder {
     display: flex;
     align-items: center;
@@ -102,7 +184,7 @@
         linear-gradient(135deg,
             rgba(47, 107, 194, 0.45),
             rgba(16, 20, 25, 0.98)),
-        repeating-linear-gradient(-45deg,
+        repeating-linear-gradient(-45deg,          /* Rayas diagonales finas cada 12px */
             rgba(255, 255, 255, 0.06) 0,
             rgba(255, 255, 255, 0.06) 1px,
             transparent 1px,
@@ -115,7 +197,7 @@
     text-transform: uppercase;
 }
 
-/* Contenido de la tarjeta */
+/* Contenido de la tarjeta (título, descripción, precios, botón) en columna */
 .service-card__content {
     display: flex;
     flex-direction: column;
@@ -123,70 +205,128 @@
     padding: 30px 30px 12px;
 }
 
+/* Contenedor del botón "Reservar": siempre al fondo de la tarjeta */
 .service-card__actions {
     display: flex;
     justify-content: center;
-    margin-top: auto;
+    margin-top: auto;              /* Empuja el botón hacia abajo */
     padding-top: 20px;
 }
 
+/* ---------------------------------------------------------
+   Botón "Reservar" / "Quitar reserva"
+   --------------------------------------------------------- */
 .service-card__book-button {
     min-width: 112px;
-    min-height: 44px;
+    min-height: 44px;              /* Tamaño cómodo para tocar con el dedo */
     padding: 11px 18px;
     border: 0;
-    border-radius: 13px;
-    background: #026be3;
+    border-radius: 999px;          /* Forma de píldora */
+    background: linear-gradient(135deg, #3a8bff 0%, #026be3 55%, #0150b0 100%); /* Degradado azul */
     color: #ffffff;
     font: inherit;
     font-weight: 700;
-    white-space: nowrap;
+    letter-spacing: 0.02em;
+    white-space: nowrap;           /* El texto no se parte en dos líneas */
     cursor: pointer;
-    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    box-shadow: 0 6px 18px rgba(2, 107, 227, 0.35);
+    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease, filter .2s ease;
 }
 
+/* Al pasar el mouse: sube, se aclara y la sombra crece */
 .service-card__book-button:hover:not(:disabled) {
-    background: #026be3;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(74, 29, 43, .24);
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 10px 24px rgba(2, 107, 227, 0.5);
 }
 
+/* En la tarjeta Gold el botón "Reservar" es dorado
+   (no aplica si está desactivado ni si ya está reservado) */
+.service-card--featured .service-card__book-button:not(:disabled):not(.is-booked) {
+    background: linear-gradient(135deg, #ffd86b 0%, #e0ab24 55%, #b9850d 100%);
+    color: #2b1d00;
+    box-shadow: 0 6px 18px rgba(217, 162, 27, 0.4);
+}
+
+/* Sombra dorada al pasar el mouse sobre el botón Gold */
+.service-card--featured .service-card__book-button:hover:not(:disabled):not(.is-booked) {
+    box-shadow: 0 10px 24px rgba(217, 162, 27, 0.55);
+}
+
+/* Servicio ya reservado → botón "Quitar reserva": transparente con borde rojizo */
 .service-card__book-button.is-booked {
-    background: #555d66;
-    color: #c3ccd9;
+    background: transparent;
+    color: #ff8a8a;
+    border: 1px solid rgba(255, 138, 138, 0.55);
+    box-shadow: none;
 }
 
+/* "Quitar reserva" al pasar el mouse: fondo rojizo muy suave */
+.service-card__book-button.is-booked:hover {
+    background: rgba(255, 138, 138, 0.1);
+    box-shadow: none;
+}
+
+/* Contorno al navegar con teclado */
 .service-card__book-button:focus-visible {
     outline: 3px solid #067eba;
     outline-offset: 3px;
 }
 
+/* Botón desactivado ("Próximamente"): gris */
 .service-card__book-button:disabled {
     background: #555d66;
     color: #c3ccd9;
     box-shadow: none;
-    cursor: not-allowed;
+    cursor: not-allowed;           /* Cursor de "prohibido" */
 }
 
+/* ---------------------------------------------------------
+   Textos de la tarjeta
+   --------------------------------------------------------- */
+
+/* Título del servicio */
 .service-card__content h2 {
+    position: relative;            /* Referencia para la línea de acento de abajo */
     margin: 0;
+    padding-bottom: 12px;          /* Espacio para la línea de acento */
     color: #ffffff;
     font-size: clamp(1.35rem, 2vw, 1.8rem);
     line-height: 1.2;
 }
 
+/* Línea de acento bajo el título (azul, o dorada en la tarjeta Gold) */
+.service-card__content h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 42px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgb(var(--card-accent));
+    transition: width 300ms ease;
+}
+
+/* Al pasar el mouse por la tarjeta la línea se alarga */
+.service-card:hover .service-card__content h2::after {
+    width: 80px;
+}
+
+/* Descripción del servicio */
 .service-card__description {
     margin: 16px 0 0;
     color: #c3ccd9;
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.65;             /* Interlineado amplio para leer cómodo */
 }
 
-/* Precios por tamaño */
+/* Precios por tamaño (solo Lavado Gold) */
 .service-card__prices {
     margin-top: 24px;
 }
 
+/* Texto "Valores según tamaño:" */
 .service-card__label {
     margin: 0 0 12px;
     color: #ffffff;
@@ -194,30 +334,44 @@
     font-weight: 700;
 }
 
+/* Lista de precios sin viñetas, una fila bajo otra */
 .service-card__prices ul {
     display: grid;
     gap: 9px;
     margin: 0;
     padding: 0;
-    list-style: none;
+    list-style: none;              /* Quita los puntos de la lista */
 }
 
+/* Cada fila de precio: tamaño a la izquierda, precio a la derecha, en una "píldora" */
 .service-card__prices li {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-between; /* Separa nombre y precio a los extremos */
     gap: 18px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.05);
     color: #c3ccd9;
     font-size: 0.95rem;
+    transition: background-color .2s ease, border-color .2s ease;
 }
 
+/* Fila de precio resaltada al pasar el mouse */
+.service-card__prices li:hover {
+    background: rgba(var(--card-accent), 0.1);
+    border-color: rgba(var(--card-accent), 0.3);
+}
+
+/* El monto del precio */
 .service-card__prices li strong {
     color: #ffffff;
-    white-space: nowrap;
-    direction: ltr;
-    unicode-bidi: isolate;
+    white-space: nowrap;           /* "$20.000" nunca se parte */
+    direction: ltr;                /* Fuerza lectura de izquierda a derecha */
+    unicode-bidi: isolate;         /* Evita que el "$" se mueva de lugar */
 }
 
-/* Precio fijo */
+/* Precio fijo (servicios con un solo precio) */
 .service-card__price {
     margin: 24px 0 0;
     color: #4e91ed;
@@ -226,13 +380,15 @@
     font-weight: 700;
 }
 
+/* Monto del precio fijo, con el color de acento y un leve brillo */
 .service-card__price strong {
-    color: #4e91ed;
+    color: rgb(var(--card-accent));
+    text-shadow: 0 0 18px rgba(var(--card-accent), 0.35);
     direction: ltr;
     unicode-bidi: isolate;
 }
 
-/* Nota del servicio a domicilio */
+/* Nota del servicio a domicilio ("El recargo depende de la ubicación") */
 .service-card__note {
     margin: 10px 0 0;
     color: #8d9bad;
@@ -240,7 +396,9 @@
     line-height: 1.4;
 }
 
-/* Tablets */
+/* ---------------------------------------------------------
+   Tablets (950px o menos): una tarjeta por fila
+   --------------------------------------------------------- */
 @media (max-width: 950px) {
     .service-grid {
         grid-template-columns: 1fr;
@@ -248,11 +406,14 @@
     }
 
     .service-card {
-        grid-template-columns: minmax(220px, 34%) 1fr;
+        grid-template-columns: minmax(220px, 34%) 1fr; /* La imagen ocupa un poco menos */
     }
 }
 
-/* Celulares */
+/* ---------------------------------------------------------
+   Celulares (600px o menos): tarjetas desplegables
+   (se ve imagen + título; al tocar se despliega el contenido)
+   --------------------------------------------------------- */
 @media (max-width: 600px) {
     .service-page {
         padding: 56px 16px 72px;
@@ -273,22 +434,31 @@
     .service-grid {
         gap: 24px;
         margin-top: 32px;
-        overflow-anchor: none;
+        overflow-anchor: none;     /* Evita saltos raros de scroll al desplegar una tarjeta */
     }
 
+    /* La tarjeta deja de ser grid: imagen arriba y contenido abajo */
     .service-card {
         display: block;
-        scroll-margin-top: 100px;
+        scroll-margin-top: 100px;  /* Al hacer scroll hacia la tarjeta, deja espacio para el header fijo */
     }
 
+    /* Tarjeta abierta: fondo azul con brillo del color de acento */
     .service-card--expanded {
-        background-color: #00254e95;
+        background:
+            radial-gradient(120% 60% at 50% 0%,
+                rgba(var(--card-accent), 0.22),
+                transparent 70%),
+            linear-gradient(180deg, #0a2a52 0%, #0f1a2a 100%);
+        border-color: rgba(var(--card-accent), 0.5);
     }
 
+    /* Se oculta la imagen de computador (se usa la del botón desplegable) */
     .service-card__desktop-image {
         display: none;
     }
 
+    /* Botón desplegable: imagen + título que abre/cierra la tarjeta */
     .service-card__mobile-toggle {
         display: flex;
         flex-direction: column;
@@ -298,15 +468,17 @@
         text-align: left;
     }
 
+    /* Imagen de alto fijo en celular */
     .service-card_image,
     .service-card_placeholder {
         width: 100%;
         height: 220px;
         min-height: 0;
         max-height: none;
-        flex: 0 0 220px;
+        flex: 0 0 220px;           /* No crece ni se achica: siempre 220px */
     }
 
+    /* Título bajo la imagen en celular */
     .service-card__mobile-title {
         width: 100%;
         padding: 16px 20px;
@@ -316,18 +488,20 @@
         line-height: 1.3;
     }
 
+    /* Contenido cerrado: alto 0, invisible y no se puede tocar */
     .service-card__content {
         display: flex;
         max-height: 0;
         overflow: hidden;
         padding: 0 20px;
         opacity: 0;
-        visibility: hidden;
+        visibility: hidden;        /* También lo oculta para lectores de pantalla y teclado */
         pointer-events: none;
     }
 
+    /* Contenido abierto: se despliega con animación de altura y opacidad */
     .service-card__content.is-expanded {
-        max-height: 1000px;
+        max-height: 1000px;        /* Valor alto para que quepa cualquier contenido */
         padding: 24px 20px 12px;
         opacity: 1;
         visibility: visible;
@@ -339,6 +513,7 @@
             visibility 0s;
     }
 
+    /* El título ya se muestra en el botón desplegable, así que se oculta aquí */
     .service-card__content h2 {
         display: none;
     }
@@ -352,6 +527,22 @@
     }
 }
 
+/* Si el usuario pidió reducir el movimiento en su sistema:
+   sin animaciones ni desplazamientos al pasar el mouse */
+@media (prefers-reduced-motion: reduce) {
+    .service-card,
+    .service-card_image,
+    .service-card__content h2::after {
+        transition: none;
+    }
+
+    .service-card:hover,
+    .service-card:hover .service-card_image {
+        transform: none;
+    }
+}
+
+/* Lo mismo en celular: el contenido se despliega sin animación */
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) {
     .service-card__content,
     .service-card__content.is-expanded {

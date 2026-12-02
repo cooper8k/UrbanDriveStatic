@@ -1,439 +1,1129 @@
+/* =========================================================
+   BookingModal.css — Ventana de reserva ("Tu pedido")
+   ========================================================= */
+
+/* ===== Fondo oscuro detrás del modal ===== */
+/* Cubre toda la pantalla, oscurece y difumina la página de atrás,
+   y centra el modal en el medio */
 .booking-modal__backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
+    position: fixed;               /* Fijo sobre toda la ventana, aunque se haga scroll */
+    inset: 0;                      /* top/right/bottom/left = 0 → cubre todo */
+    z-index: 1000;                 /* Por encima de todo, incluido el header del sitio */
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: center;           /* Centra el modal verticalmente */
+    justify-content: center;       /* y horizontalmente */
     overflow-y: auto;
     padding: 20px;
-    background: rgba(8, 12, 17, 0.82);
+    background: rgba(6, 10, 15, 0.72);  /* Capa oscura semitransparente */
+    backdrop-filter: blur(8px);         /* Difumina la página de atrás */
+    -webkit-backdrop-filter: blur(8px); /* Lo mismo para Safari/iPhone */
+    animation: booking-fade-in 220ms ease; /* Aparece de a poco */
 }
 
+/* ===== Contenedor del modal ===== */
 .booking-modal {
-    --booking-bg: #171c22;
-    --booking-surface: #1d2329;
-    --booking-border: rgba(255, 255, 255, 0.12);
-    --booking-text: #ffffff;
-    --booking-muted: #c3ccd9;
-    --booking-accent: #4e91ed;
-    --booking-accent-strong: #026be3;
-    --booking-accent-soft: rgba(78, 145, 237, 0.16);
+    /* Paleta de colores del modal. Se definen aquí una sola vez
+       y se reutilizan abajo con var(--nombre). Cambiar uno aquí
+       lo cambia en todo el modal. */
+    --booking-bg: #12171d;                      /* Fondo del modal */
+    --booking-surface: #1a2129;                 /* Fondo de campos y opciones */
+    --booking-surface-hover: #202933;           /* Fondo de campos al pasar el mouse */
+    --booking-border: rgba(255, 255, 255, 0.09); /* Bordes sutiles */
+    --booking-text: #ffffff;                    /* Texto principal */
+    --booking-muted: #9eabbb;                   /* Texto secundario (gris) */
+    --booking-accent: #4e91ed;                  /* Azul de acento */
+    --booking-accent-rgb: 78, 145, 237;         /* El mismo azul en R, G, B para usar con transparencia: rgba(var(...), 0.2) */
+    --booking-accent-strong: #026be3;           /* Azul más intenso */
+    --booking-accent-soft: rgba(78, 145, 237, 0.14); /* Azul muy suave para fondos */
+    --booking-gold: #f5c542;                    /* Dorado (disponible, actualmente no se usa) */
+    --booking-danger: #ff8291;                  /* Rojo para errores y "quitar" */
+    --booking-whatsapp: #25d366;                /* Verde WhatsApp */
 
-    width: min(760px, 100%);
-    max-height: 92vh;
-    max-height: 92dvh;
-    overflow-y: auto;
+    position: relative;
+    width: min(760px, 100%);       /* Máximo 760px, o el ancho disponible si es menor */
+    max-height: 92vh;              /* Alto máximo: 92% de la pantalla (navegadores antiguos) */
+    max-height: 92dvh;             /* "dvh" se ajusta a la barra del navegador en celulares */
+    overflow-y: auto;              /* Si el contenido es más alto, se hace scroll dentro del modal */
     border: 1px solid var(--booking-border);
-    border-radius: 22px;
-    background: var(--booking-bg);
+    border-radius: 24px;
+    background:
+        radial-gradient(90% 40% at 50% 0%,       /* Brillo azul en la parte superior */
+            rgba(var(--booking-accent-rgb), 0.16),
+            transparent 70%),
+        linear-gradient(180deg, #161c23 0%, var(--booking-bg) 100%);
     color: var(--booking-text);
-    color-scheme: dark;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+    color-scheme: dark;            /* Le dice al navegador que use controles oscuros (scroll, etc.) */
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.55),                /* Sombra grande: el modal "flota" */
+        0 0 0 1px rgba(var(--booking-accent-rgb), 0.12), /* Borde azul muy tenue */
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);        /* Línea de luz interior arriba */
+    animation: booking-pop-in 320ms cubic-bezier(.2, .9, .3, 1.1); /* Entra subiendo con un pequeño rebote */
+    scrollbar-width: thin;         /* Barra de scroll delgada (Firefox) */
+    scrollbar-color: rgba(var(--booking-accent-rgb), 0.4) transparent;
 }
 
+/* Animación: aparecer de transparente a visible */
+@keyframes booking-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Animación: entrar desde un poco más abajo y más pequeño
+   (se usa en el modal, el calendario y la caja de transferencia) */
+@keyframes booking-pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ===== Encabezado ("Tu pedido" + × + barra de progreso) ===== */
 .booking-modal__header {
-    position: sticky;
+    position: sticky;              /* Queda pegado arriba mientras se hace scroll en el modal */
     top: 0;
-    z-index: 1;
+    z-index: 10;                   /* Por encima del contenido del formulario */
+    display: flex;
+    flex-wrap: wrap;               /* Permite que la barra de progreso baje a su propia línea */
+    align-items: center;
+    justify-content: space-between; /* Título a la izquierda, × a la derecha */
+    row-gap: 14px;
+    padding: 20px 24px 16px;
+    background: rgba(22, 28, 35, 0.88);
+    backdrop-filter: blur(12px);   /* Efecto vidrio: difumina lo que pasa por detrás al hacer scroll */
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--booking-border);
+}
+
+/* Línea de acento celeste bajo el encabezado */
+.booking-modal__header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(94, 200, 255, 0.85),
+            transparent);
+    opacity: 0.6;
+}
+
+/* Título "Tu pedido" */
+.booking-modal__header h2 {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 20px 24px 12px;
-    background: var(--booking-bg);
+    gap: 10px;
+    font-size: 1.5rem;
+    letter-spacing: 0.01em;
 }
 
-.booking-modal__header h2 {
-    font-size: 1.45rem;
+/* Punto azul brillante antes del título */
+.booking-modal__header h2::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;            /* Círculo */
+    background: var(--booking-accent);
+    box-shadow: 0 0 12px rgba(var(--booking-accent-rgb), 0.9); /* Resplandor */
 }
 
+/* Botón de cerrar (×): círculo con borde */
 .booking-modal__close {
+    display: grid;
     width: 40px;
     height: 40px;
+    place-items: center;           /* Centra la × */
     border-radius: 50%;
+    border: 1px solid var(--booking-border);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--booking-text);
-    font-size: 1.8rem;
-    font-weight: 700;
+    font-size: 1.6rem;
+    font-weight: 400;
     line-height: 1;
+    transition: background-color 180ms ease, transform 250ms ease, border-color 180ms ease;
 }
 
+/* Al pasar el mouse la × se pone rojiza y gira 90° */
 .booking-modal__close:hover {
-    background: var(--booking-accent-soft);
+    background: rgba(255, 130, 145, 0.14);
+    border-color: rgba(255, 130, 145, 0.45);
+    transform: rotate(90deg);
 }
 
+/* ===== Barra de progreso ===== */
+/* Fila con la barra a la izquierda y el texto "2 de 5 pasos" a la derecha */
+.booking-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;                   /* Ocupa toda una línea dentro del encabezado */
+}
+
+/* Riel gris de la barra */
+.booking-progress__bar {
+    flex: 1;                       /* Ocupa todo el espacio que deja el texto */
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Parte llena de la barra (su ancho lo pone React según los pasos completos) */
+.booking-progress__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;        /* Mismos bordes redondeados que el riel */
+    background: linear-gradient(90deg, #3a8bff, #5ec8ff, var(--booking-whatsapp)); /* Azul → celeste → verde */
+    background-size: 300% 100%;
+    background-position: left;
+    box-shadow: 0 0 12px rgba(94, 200, 255, 0.6); /* Brillo */
+    transition: width 450ms cubic-bezier(.2, .8, .2, 1); /* Se llena suavemente */
+}
+
+/* Texto "2 de 5 pasos" / "¡Todo listo!" */
+.booking-progress__label {
+    flex-shrink: 0;                /* No se achica */
+    color: var(--booking-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+/* Solo para lectores de pantalla: el texto existe pero es invisible
+   (ej. la palabra "Sector" que el lector de pantalla necesita, pero
+   que visualmente ya se ve en el título del paso) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ===== Formulario ===== */
+/* Los pasos uno debajo del otro, con 16px entre cada uno */
 .booking-form {
     display: grid;
-    gap: 20px;
-    padding: 8px 24px 24px;
+    gap: 16px;
+    padding: 20px 24px 0;          /* Sin padding abajo: ahí va la barra fija */
 }
 
+/* ===== Pasos (tarjetas numeradas) ===== */
+/* Cada paso es una tarjeta con borde suave */
+.booking-step {
+    position: relative;
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid var(--booking-border);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.025);
+    transition: border-color 300ms ease, background-color 300ms ease;
+}
+
+/* Paso completo: borde y fondo con un toque verde */
+.booking-step.is-done {
+    border-color: rgba(37, 211, 102, 0.25);
+    background: rgba(37, 211, 102, 0.03);
+}
+
+/* Fila con el círculo numerado y el título del paso */
+.booking-step__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Título del paso ("Tus servicios", "Fecha y horario"...) */
+.booking-step__header h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+/* Círculo con el número del paso (azul mientras está pendiente) */
+.booking-step__badge {
+    display: grid;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    place-items: center;           /* Centra el número */
+    border-radius: 50%;
+    border: 1px solid rgba(var(--booking-accent-rgb), 0.5);
+    background: var(--booking-accent-soft);
+    color: #9cc3f7;
+    font-size: 0.85rem;
+    font-weight: 800;
+    transition: background 300ms ease, border-color 300ms ease, color 300ms ease, box-shadow 300ms ease;
+}
+
+/* Paso completo: el círculo se vuelve verde con ✓ y hace un pequeño "salto" */
+.booking-step.is-done .booking-step__badge {
+    border-color: transparent;
+    background: linear-gradient(135deg, #3ee07f, #128c4a);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(37, 211, 102, 0.45);
+    animation: booking-badge-pop 350ms cubic-bezier(.2, .9, .3, 1.4);
+}
+
+/* Animación del ✓: crece desde pequeño con rebote */
+@keyframes booking-badge-pop {
+    from { transform: scale(0.6); }
+    to { transform: scale(1); }
+}
+
+/* Contenido del paso (campos, opciones...) */
+.booking-step__body {
+    display: grid;
+    gap: 16px;
+}
+
+/* ===== Campos con ícono ===== */
+/* Envoltorio del campo; referencia para posicionar el ícono adentro */
+.booking-input {
+    position: relative;
+    display: block;
+}
+
+/* Íconos de línea (👤 📍 💬 📅) dibujados con SVG */
+.booking-field-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;                    /* Sin relleno, solo el trazo */
+    stroke: currentColor;          /* El trazo toma el color del texto */
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Ícono colocado dentro del campo, a la izquierda y centrado verticalmente */
+.booking-input .booking-field-icon {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    color: var(--booking-muted);
+    transform: translateY(-50%);   /* Compensa su propia altura para quedar centrado */
+    pointer-events: none;          /* Los clics pasan al campo */
+    transition: color 180ms ease;
+}
+
+/* En el área de comentario (varias líneas) el ícono va arriba, no al centro */
+.booking-input--textarea .booking-field-icon {
+    top: 16px;
+    transform: none;
+}
+
+/* Cuando se escribe en el campo, su ícono se pone azul */
+.booking-input:focus-within .booking-field-icon {
+    color: var(--booking-accent);
+}
+
+/* Deja espacio a la izquierda del texto para que no pise el ícono */
+.booking-field .booking-input input,
+.booking-field .booking-input textarea {
+    padding-left: 46px;
+}
+
+/* Fila "Comentario (opcional) ........ 45/300" */
+.booking-field__label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between; /* Texto a la izquierda, contador a la derecha */
+    gap: 12px;
+}
+
+/* "(opcional)" y el contador de caracteres, en gris y más pequeños */
+.booking-field__label-row small,
+.booking-field__counter {
+    color: var(--booking-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+/* ===== Barra fija inferior (total + botón enviar) ===== */
+.booking-footer {
+    position: sticky;              /* Queda pegada abajo mientras se hace scroll */
+    bottom: 0;
+    z-index: 6;                    /* Sobre los pasos, pero bajo las listas desplegables y el calendario (8) */
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 -24px;               /* Compensa el padding del formulario para llegar de borde a borde */
+    padding: 14px 24px 18px;
+    background: rgba(18, 23, 29, 0.9);
+    backdrop-filter: blur(12px);   /* Efecto vidrio */
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--booking-border);
+    box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.35); /* Sombra hacia arriba */
+}
+
+/* Bloque "TOTAL / $25.000" a la izquierda */
+.booking-footer__total {
+    display: grid;
+    min-width: 0;
+    max-width: 45%;                /* Deja al menos 55% para el botón */
+    line-height: 1.2;
+}
+
+/* Palabra "TOTAL" */
+.booking-footer__total small {
+    color: var(--booking-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* Monto total en celeste */
+.booking-footer__total strong {
+    color: #5ec8ff;
+    font-size: 1.15rem;
+}
+
+/* El botón enviar ocupa el resto del ancho de la barra */
+.booking-footer .booking-submit {
+    flex: 1;
+}
+
+/* ===== Servicios seleccionados (paso 1) ===== */
+/* Lista de servicios del pedido */
 .booking-modal__items {
     display: grid;
+    gap: 12px;
 }
 
+/* Mini tarjeta de cada servicio:
+   columna 1 = nombre y precio, columna 2 = botón de basura */
 .booking-item {
+    position: relative;            /* Referencia para la barra lateral azul */
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px 18px;
-    padding: 16px 0;
-    border-bottom: 1px dashed var(--booking-border);
+    gap: 12px 18px;                /* 12px entre filas, 18px entre columnas */
+    padding: 16px 18px 16px 22px;  /* Más espacio a la izquierda por la barra de color */
+    border: 1px solid var(--booking-border);
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--booking-surface), rgba(26, 33, 41, 0.6));
+    transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
+/* Barra de color lateral (sin overflow:hidden para no recortar el desplegable) */
+.booking-item::before {
+    content: "";
+    position: absolute;
+    top: -1px;                     /* -1px para cubrir también el borde */
+    bottom: -1px;
+    left: -1px;
+    width: 4px;
+    border-radius: 16px 0 0 16px;  /* Redondeada solo a la izquierda, igual que la tarjeta */
+    background: linear-gradient(180deg, #5ec8ff, var(--booking-accent-strong));
+}
+
+/* Al pasar el mouse: borde azul y sombra */
+.booking-item:hover {
+    border-color: rgba(var(--booking-accent-rgb), 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Nombre del servicio + texto de precio, uno debajo del otro */
 .booking-item__info {
     display: grid;
     gap: 4px;
 }
 
-.booking-item__info span {
-    color: var(--booking-muted);
-    font-size: 0.92rem;
+/* Nombre del servicio */
+.booking-item__info strong {
+    font-size: 1.05rem;
 }
 
+/* Texto "$25.000 / servicio" en gris */
+.booking-item__info span {
+    color: var(--booking-muted);
+    font-size: 0.9rem;
+}
+
+/* Contenedor del botón de basura */
 .booking-item__controls {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
+/* Botón de basura (quitar servicio) */
 .booking-item__remove {
     display: grid;
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 10px;
-    color: var(--booking-accent);
-    transition: background-color 180ms ease, color 180ms ease;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    color: var(--booking-muted);
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
+/* Al pasar el mouse la basura se pone roja */
 .booking-item__remove:hover {
-    background: var(--booking-accent-soft);
+    background: rgba(255, 130, 145, 0.12);
+    border-color: rgba(255, 130, 145, 0.4);
+    color: var(--booking-danger);
 }
 
+/* Ícono de basura dibujado con SVG */
 .booking-item__remove svg {
     width: 20px;
     height: 20px;
     fill: none;
-    stroke: currentColor;
+    stroke: currentColor;          /* Toma el color del botón (gris o rojo) */
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
 }
 
+/* El selector de tamaño y el precio ocupan las 2 columnas (fila completa) */
 .booking-item__vehicle,
 .booking-item__total {
     grid-column: 1 / -1;
 }
 
+/* Precio del servicio como etiqueta azul alineada a la derecha */
+.booking-item__total {
+    justify-self: end;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--booking-accent-soft);
+    color: #9cc3f7;
+    font-size: 0.95rem;
+}
+
+/* ===== Campos ===== */
+/* Etiqueta del campo arriba y el campo abajo */
 .booking-item__vehicle,
 .booking-field {
     display: grid;
     gap: 8px;
     color: var(--booking-text);
+    font-size: 0.92rem;
     font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
-.booking-item__total {
-    text-align: right;
-}
-
+/* Campos de texto (nombre, dirección, comentario) con fondo oscuro.
+   (Las reglas de "select" quedan por si se vuelve a usar un <select> nativo.) */
 .booking-field input,
 .booking-field select,
 .booking-field textarea,
 .booking-item__vehicle select {
     width: 100%;
-    min-height: 48px;
-    padding: 11px 14px;
+    min-height: 50px;              /* Alto cómodo para tocar */
+    padding: 12px 16px;
     border: 1px solid var(--booking-border);
-    border-radius: 13px;
+    border-radius: 14px;
     background: var(--booking-surface);
     color: var(--booking-text);
     font: inherit;
+    font-weight: 400;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
+/* Flecha personalizada en los select nativos (quita la flecha del navegador
+   y pone una flecha azul dibujada con SVG) */
+.booking-field select,
+.booking-item__vehicle select {
+    appearance: none;              /* Quita el estilo nativo */
+    -webkit-appearance: none;
+    padding-right: 44px;           /* Espacio para la flecha */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234e91ed' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 18px;
+    cursor: pointer;
+}
+
+/* Fondo un poco más claro al pasar el mouse sobre un campo */
+.booking-field input:hover,
+.booking-field select:hover,
+.booking-field textarea:hover,
+.booking-item__vehicle select:hover {
+    background-color: var(--booking-surface-hover);
+}
+
+/* Campo activo (escribiendo): borde azul y halo azul alrededor */
+.booking-field input:focus,
+.booking-field select:focus,
+.booking-field textarea:focus,
+.booking-item__vehicle select:focus {
+    outline: none;                 /* Quita el contorno por defecto (se reemplaza por el halo) */
+    border-color: var(--booking-accent);
+    box-shadow: 0 0 0 4px rgba(var(--booking-accent-rgb), 0.2); /* Anillo de 4px */
+}
+
+/* Opciones de un select nativo con fondo oscuro */
 .booking-modal select option {
     background: var(--booking-surface);
     color: var(--booking-text);
 }
 
+/* El comentario solo se puede agrandar hacia abajo */
 .booking-field textarea {
     resize: vertical;
 }
 
+/* Texto de ejemplo dentro de los campos ("Ej: Daniel") en gris */
 .booking-field input::placeholder,
 .booking-field textarea::placeholder {
     color: var(--booking-muted);
-    opacity: 0.8;
+    opacity: 0.7;
 }
 
+/* ===== Grupos de opciones (Sector, Pago) ===== */
+/* Quita el borde por defecto del <fieldset> */
 .booking-fieldset {
     display: grid;
     gap: 10px;
-    min-width: 0;
+    min-width: 0;                  /* Evita que el fieldset se desborde en pantallas chicas */
     border: 0;
 }
 
+/* Título del grupo (ahora oculto con .sr-only; el título visible es el del paso) */
 .booking-fieldset legend {
     margin-bottom: 10px;
     color: var(--booking-text);
-    font-weight: 700;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
+/* Opciones de pago: 2 columnas (Transferencia | Efectivo) */
 .booking-option-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 
+/* Cada opción (sector o pago) como una tarjeta seleccionable */
 .booking-option-grid button,
 .booking-sector-list button {
+    position: relative;            /* Referencia para el círculo de la derecha */
     display: flex;
     align-items: center;
     gap: 12px;
     min-height: 58px;
-    padding: 12px 14px;
+    padding: 12px 44px 12px 16px;  /* 44px a la derecha para el círculo */
     border: 1px solid var(--booking-border);
-    border-radius: 15px;
+    border-radius: 16px;
     background: var(--booking-surface);
     color: var(--booking-text);
+    font-weight: 600;
     text-align: left;
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        transform 180ms ease,
+        box-shadow 180ms ease;
 }
 
+/* Círculo indicador a la derecha (como un botón de opción "radio") */
+.booking-option-grid button::after,
+.booking-sector-list button::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25); /* Círculo vacío */
+    transform: translateY(-50%);   /* Centrado vertical */
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Al pasar el mouse: fondo más claro, borde azul y sube 1px */
+.booking-option-grid button:hover,
+.booking-sector-list button:hover {
+    background: var(--booking-surface-hover);
+    border-color: rgba(var(--booking-accent-rgb), 0.4);
+    transform: translateY(-1px);
+}
+
+/* Opción elegida: fondo azul en degradado, borde doble y brillo */
 .booking-option-grid button.is-selected,
 .booking-sector-list button.is-selected {
-    border: 2px solid var(--booking-accent);
-    background: var(--booking-accent-soft);
+    border-color: var(--booking-accent);
+    background:
+        linear-gradient(135deg,
+            rgba(var(--booking-accent-rgb), 0.22),
+            rgba(var(--booking-accent-rgb), 0.06));
+    box-shadow:
+        0 0 0 1px var(--booking-accent),                  /* Engrosa el borde a 2px */
+        0 8px 22px rgba(var(--booking-accent-rgb), 0.18); /* Brillo azul debajo */
 }
 
+/* Opción elegida: el círculo se rellena de azul (con un anillo oscuro interior) */
+.booking-option-grid button.is-selected::after,
+.booking-sector-list button.is-selected::after {
+    border-color: var(--booking-accent);
+    background: var(--booking-accent);
+    box-shadow:
+        inset 0 0 0 3px var(--booking-surface),           /* Anillo oscuro dentro → efecto "punto" */
+        0 0 10px rgba(var(--booking-accent-rgb), 0.7);    /* Resplandor */
+}
+
+/* Lista de sectores: uno debajo del otro */
 .booking-sector-list {
     display: grid;
     gap: 9px;
 }
 
+/* Fecha y Horario lado a lado (2 columnas) */
 .booking-field-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
+/* ===== Selector de fecha ===== */
+/* Referencia para posicionar el calendario justo debajo del botón */
 .booking-date-control {
     position: relative;
 }
 
+/* Botón que abre el calendario (se ve igual que un campo de texto) */
 .booking-date-trigger {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: space-between; /* Fecha a la izquierda, ícono de calendario a la derecha */
     width: 100%;
-    min-height: 48px;
-    padding: 11px 14px;
-    border: 1px solid var(--booking-border);
-    border-radius: 13px;
-    background: var(--booking-surface);
-    color: var(--booking-text);
-    text-align: left;
-}
-
-.booking-date-trigger span {
-    font-size: 1.2rem;
-}
-
-.booking-calendar {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 3;
-    display: block;
-    width: min(320px, calc(100vw - 72px));
-    padding: 12px;
+    min-height: 50px;
+    padding: 12px 16px;
     border: 1px solid var(--booking-border);
     border-radius: 14px;
     background: var(--booking-surface);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+    color: var(--booking-text);
+    font-weight: 400;
+    text-align: left;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
+/* Fondo más claro al pasar el mouse */
+.booking-date-trigger:hover {
+    background: var(--booking-surface-hover);
+}
+
+/* Calendario abierto: borde y halo azul (como un campo activo) */
+.booking-date-trigger[aria-expanded="true"] {
+    border-color: var(--booking-accent);
+    box-shadow: 0 0 0 4px rgba(var(--booking-accent-rgb), 0.2);
+}
+
+/* Ícono de calendario en azul */
+.booking-date-trigger .booking-field-icon {
+    flex-shrink: 0;
+    color: var(--booking-accent);
+}
+
+/* "Selecciona una fecha" en gris mientras no hay fecha elegida */
+.booking-date-trigger__placeholder {
+    color: var(--booking-muted);
+}
+
+/* Ventana flotante del calendario */
+.booking-calendar {
+    position: absolute;
+    top: calc(100% + 8px);         /* 8px debajo del botón */
+    left: 0;
+    z-index: 8;                    /* Por encima de los pasos y de la barra fija inferior */
+    display: block;
+    width: min(320px, calc(100vw - 72px)); /* 320px, o menos si la pantalla es angosta */
+    padding: 14px;
+    border: 1px solid rgba(var(--booking-accent-rgb), 0.3);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #1d2530, #161c23);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    animation: booking-pop-in 200ms ease;
+}
+
+/* Fila "‹  Diciembre de 2026  ›" */
 .booking-calendar__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 10px;
-    text-transform: capitalize;
+    text-transform: capitalize;    /* Primera letra en mayúscula ("Diciembre") */
 }
 
+/* Flechas para cambiar de mes */
 .booking-calendar__header button {
+    display: grid;
     width: 36px;
     height: 36px;
-    border-radius: 9px;
+    place-items: center;
+    border-radius: 10px;
     color: var(--booking-accent);
     font-size: 1.5rem;
+    transition: background-color 150ms ease;
 }
 
+/* Fondo azul suave al pasar el mouse por las flechas */
 .booking-calendar__header button:hover {
     background: var(--booking-accent-soft);
 }
 
+/* Cuadrícula de 7 columnas (una por día de la semana) */
 .booking-calendar__grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 3px;
+    gap: 4px;
 }
 
+/* Cada celda del calendario (letras de la semana y días) */
 .booking-calendar__grid > * {
     display: grid;
     min-height: 36px;
-    place-items: center;
-    border-radius: 8px;
+    place-items: center;           /* Número centrado */
+    border-radius: 10px;
 }
 
+/* Letras de los días de la semana (D L M M J V S) */
 .booking-calendar__weekday {
     color: var(--booking-muted);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
 }
 
+/* Botones de los días */
+.booking-calendar__grid button {
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+/* Día disponible al pasar el mouse: fondo azul suave y crece un poco */
 .booking-calendar__grid button:hover:not(:disabled) {
     background: var(--booking-accent-soft);
+    transform: scale(1.08);
 }
 
+/* Día elegido: azul intenso con sombra */
 .booking-calendar__grid button.is-selected {
-    background: var(--booking-accent-strong);
+    background: linear-gradient(135deg, #3a8bff, var(--booking-accent-strong));
     color: var(--booking-text);
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(2, 107, 227, 0.5);
 }
 
+/* Días no disponibles (pasados y domingos): grises y tachados */
 .booking-calendar__grid button:disabled {
-    color: #778391;
+    color: #59636f;
     cursor: not-allowed;
     text-decoration: line-through;
 }
 
+/* Nota "Los domingos no están disponibles." */
 .booking-calendar__hint {
     display: block;
-    margin-top: 8px;
+    margin-top: 10px;
     color: var(--booking-muted);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    text-align: center;
 }
 
+/* Mensajes de error bajo un campo (en rojo) */
 .booking-field__error {
-    color: #ff8291;
+    color: var(--booking-danger);
     font-size: 0.85rem;
 }
 
+/* ===== Datos de transferencia ===== */
+/* Caja con borde punteado azul */
 .booking-transfer {
     display: grid;
-    gap: 9px;
-    padding: 16px;
-    border: 1px solid var(--booking-border);
-    border-radius: 16px;
-    background: var(--booking-surface);
+    gap: 10px;
+    padding: 18px;
+    border: 1px dashed rgba(var(--booking-accent-rgb), 0.45); /* Borde punteado */
+    border-radius: 18px;
+    background:
+        linear-gradient(135deg,
+            rgba(var(--booking-accent-rgb), 0.1),
+            rgba(26, 33, 41, 0.6));
+    animation: booking-pop-in 250ms ease; /* Aparece al elegir "Transferencia" */
 }
 
+/* Título "DATOS PARA TRANSFERIR" */
 .booking-transfer h3 {
-    font-size: 1rem;
+    color: #9cc3f7;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
+/* Bloque oscuro con los datos bancarios */
 .booking-transfer pre {
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    font: inherit;
-    line-height: 1.55;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.25);
+    overflow-wrap: anywhere;       /* Corta textos largos (ej. correos) para que no se salgan */
+    white-space: pre-wrap;         /* Respeta los saltos de línea de los datos */
+    font: inherit;                 /* Usa la fuente normal (no la de código) */
+    line-height: 1.6;
 }
 
+/* Botón "📋 Copiar datos" */
 .booking-transfer button {
-    justify-self: start;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: var(--booking-accent-strong);
+    justify-self: start;           /* Alineado a la izquierda, ancho según su texto */
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #3a8bff, var(--booking-accent-strong));
     color: var(--booking-text);
     font-weight: 700;
+    box-shadow: 0 6px 16px rgba(2, 107, 227, 0.35);
+    transition: transform 180ms ease, filter 180ms ease;
 }
 
+/* "Copiar datos" al pasar el mouse: sube y se aclara */
+.booking-transfer button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+}
+
+/* Mensaje "Datos copiados." en verde */
 .booking-transfer [role="status"] {
-    color: var(--booking-muted);
+    color: #6be59a;
     font-size: 0.9rem;
 }
 
+/* ===== Resumen / total ===== */
+/* Caja oscura con Productos / Traslado / Total */
 .booking-total {
     display: grid;
     gap: 10px;
-    padding-top: 4px;
+    padding: 18px;
+    border: 1px solid var(--booking-border);
+    border-radius: 18px;
+    background: rgba(0, 0, 0, 0.22);
 }
 
+/* Cada fila: concepto a la izquierda, monto a la derecha */
 .booking-total > div {
     display: flex;
     justify-content: space-between;
     gap: 16px;
+    color: var(--booking-muted);
 }
 
+/* Fila del Total: separada por una línea y con letra más grande */
 .booking-total__final {
-    padding-top: 10px;
-    border-top: 2px solid var(--booking-border);
-    font-size: 1.2rem;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--booking-border);
+    font-size: 1.25rem;
 }
 
-.booking-confirmation {
-    padding: 11px 14px;
-    border-radius: 12px;
-    background: var(--booking-accent-soft);
+/* La fila del Total en blanco (más específico que la regla de las filas grises) */
+.booking-total > .booking-total__final {
     color: var(--booking-text);
+}
+
+/* Monto total en celeste con brillo */
+.booking-total__final strong:last-child {
+    color: #5ec8ff;
+    text-shadow: 0 0 16px rgba(94, 200, 255, 0.4);
+}
+
+/* Aviso verde "✓ Te confirmaremos la hora disponible por WhatsApp." */
+.booking-confirmation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid rgba(37, 211, 102, 0.3);
+    border-radius: 14px;
+    background: rgba(37, 211, 102, 0.08);
+    color: #b7f3cc;
+    font-size: 0.92rem;
     font-weight: 600;
 }
 
+/* Aviso rojo "Agrega Lavado Gold para poder enviar la reserva." */
 .booking-required-service {
-    color: #ff8291;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 130, 145, 0.35);
+    border-radius: 12px;
+    background: rgba(255, 130, 145, 0.08);
+    color: var(--booking-danger);
     font-size: 0.9rem;
     font-weight: 600;
 }
 
+/* ===== Botón enviar (WhatsApp) ===== */
 .booking-submit {
-    min-height: 54px;
-    border-radius: 14px;
-    background: var(--booking-accent-strong);
-    color: var(--booking-text);
-    font-size: 1.05rem;
+    position: relative;            /* Referencia para el reflejo */
+    min-height: 56px;
+    overflow: hidden;              /* Oculta el reflejo cuando está fuera del botón */
+    border-radius: 999px;          /* Forma de píldora */
+    background: linear-gradient(135deg, #3ee07f 0%, var(--booking-whatsapp) 50%, #128c4a 100%); /* Verde WhatsApp */
+    color: #ffffff;
+    font-size: 1.08rem;
     font-weight: 800;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); /* Sombra leve para que el texto se lea sobre el verde */
+    box-shadow: 0 10px 26px rgba(37, 211, 102, 0.35);
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+    display: flex;                 /* Logo y texto en fila, centrados */
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 20px;
 }
 
-.booking-submit:hover {
-    background: var(--booking-accent);
+/* Logo de WhatsApp dentro del botón */
+.booking-submit__icon {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    fill: currentColor;            /* Toma el color del texto (blanco o gris si está desactivado) */
 }
 
+/* Reflejo que cruza el botón: franja de luz diagonal escondida a la izquierda */
+.booking-submit::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -40%;                    /* Fuera del botón */
+    width: 30%;
+    height: 200%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: rotate(20deg);
+    pointer-events: none;
+}
+
+/* Al pasar el mouse: sube, se aclara y la sombra crece */
+.booking-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: 0 14px 32px rgba(37, 211, 102, 0.5);
+}
+
+/* Al pasar el mouse el reflejo cruza el botón */
+.booking-submit:hover:not(:disabled)::after {
+    animation: booking-shine 800ms ease;
+}
+
+/* Mueve el reflejo de izquierda a derecha */
+@keyframes booking-shine {
+    from { left: -40%; }
+    to { left: 130%; }
+}
+
+/* Botón desactivado (falta Lavado Gold): gris y sin efectos */
 .booking-submit:disabled {
-    opacity: 0.55;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--booking-muted);
+    text-shadow: none;
+    box-shadow: none;
     cursor: not-allowed;
 }
 
-.booking-submit:disabled:hover {
-    background: var(--booking-accent-strong);
+/* Sin reflejo cuando está desactivado */
+.booking-submit:disabled::after {
+    display: none;
 }
 
+/* ===== Movimiento reducido ===== */
+/* Si el usuario pidió reducir el movimiento en su sistema:
+   sin animaciones de entrada, sin desplazamientos al pasar el mouse */
+@media (prefers-reduced-motion: reduce) {
+
+    .booking-modal__backdrop,
+    .booking-modal,
+    .booking-calendar,
+    .booking-transfer {
+        animation: none;
+    }
+
+    .booking-modal__close:hover,
+    .booking-option-grid button:hover,
+    .booking-sector-list button:hover,
+    .booking-calendar__grid button:hover:not(:disabled),
+    .booking-submit:hover:not(:disabled) {
+        transform: none;
+    }
+
+    .booking-submit:hover:not(:disabled)::after,
+    .booking-step.is-done .booking-step__badge {
+        animation: none;
+    }
+
+    .booking-progress__bar span {
+        transition: none;
+    }
+}
+
+/* ===== Celulares (600px o menos) ===== */
 @media (max-width: 600px) {
+    /* El modal sale desde abajo, como una hoja */
     .booking-modal__backdrop {
         align-items: flex-end;
         padding: 8px;
     }
 
+    /* Ocupa todo el ancho y un poco más de alto */
     .booking-modal {
         width: 100%;
         max-height: 94vh;
         max-height: 94dvh;
-        border-radius: 20px 20px 12px 12px;
+        border-radius: 22px 22px 14px 14px; /* Más redondeado arriba */
     }
 
     .booking-modal__header {
-        padding: 16px 18px 10px;
+        padding: 16px 18px 12px;
     }
 
+    /* Menos espacio a los lados para aprovechar la pantalla */
     .booking-form {
-        gap: 17px;
-        padding: 8px 18px 20px;
+        gap: 14px;
+        padding: 14px 12px 0;
     }
 
+    .booking-step {
+        padding: 14px;
+        border-radius: 18px;
+    }
+
+    /* Barra fija: respeta la barra de gestos del teléfono (safe-area-inset-bottom) */
+    .booking-footer {
+        gap: 12px;
+        margin: 0 -12px;           /* Compensa el nuevo padding del formulario */
+        padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    }
+
+    .booking-footer__total strong {
+        font-size: 1rem;
+    }
+
+    .booking-footer .booking-submit {
+        min-height: 50px;
+        font-size: 0.98rem;
+    }
+
+    .booking-item {
+        padding: 14px 14px 14px 18px;
+    }
+
+    /* Opciones de pago una debajo de la otra */
     .booking-option-grid {
         grid-template-columns: 1fr;
     }
 
+    /* Fecha y Horario uno debajo del otro */
     .booking-field-grid {
         grid-template-columns: 1fr;
-        gap: 9px;
+        gap: 12px;
     }
-
 }

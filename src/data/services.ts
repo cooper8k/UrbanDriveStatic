@@ -9,6 +9,8 @@ import LavadoTecho from '../assets/techo.webp'
 export type VehiclePrice = {
     vehicle: string
     price: string
+    /** Emoji que se muestra en el selector de tamaño */
+    icon?: string
 }
 
 export type Service = {
@@ -32,10 +34,10 @@ export const services: Service[] = [
         // image: '/images/lavado-gold.jpg',
 
         prices: [
-            { vehicle: 'City Car', price: '$20.000' },
-            { vehicle: 'Sedán / Hatchback', price: '$25.000' },
-            { vehicle: 'SUV / Camioneta', price: '$30.000' },
-            { vehicle: '3 corridas / XL', price: '$35.000' },
+            { vehicle: 'City Car', price: '$20.000', icon: '🚗' },
+            { vehicle: 'Sedán / Hatchback', price: '$25.000', icon: '🚘' },
+            { vehicle: 'SUV / Camioneta', price: '$30.000', icon: '🚙' },
+            { vehicle: '3 corridas / XL', price: '$35.000', icon: '🚐' },
 
         ],
 

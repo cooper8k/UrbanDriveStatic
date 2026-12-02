@@ -1,7 +1,16 @@
+/* =========================================================
+   index.css — Estilos base mínimos de la página
+   ========================================================= */
+
+/* Contenedor donde React dibuja toda la app (<div id="root">).
+   Ocupa al menos el alto completo de la pantalla.
+   "svh" = alto pequeño de la ventana: en celulares no cambia de tamaño
+   cuando aparece/desaparece la barra del navegador. */
 #root {
   min-height: 100svh;
 }
 
+/* Quita el margen blanco que el navegador pone por defecto alrededor de la página */
 body {
   margin: 0;
 }

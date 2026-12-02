@@ -1,111 +1,200 @@
-header {
-    position: sticky;
+/* =========================================================
+   Header.css — Barra superior del sitio (logo + botón "Seguir reserva")
+   ========================================================= */
+
+/* Barra superior completa */
+.site-header {
+    position: sticky;   /* Queda pegada arriba al hacer scroll */
     top: 0;
-    z-index: 100;
-    background-color: #1d2329;
+    z-index: 100;       /* Se dibuja por encima del resto del contenido */
     padding: 10px 12px;
+    background:
+        radial-gradient(60% 120% at 50% 0%,   /* Brillo azul suave en el centro superior */
+            rgba(78, 145, 237, 0.16),
+            transparent 70%),
+        rgba(18, 22, 28, 0.82);               /* Fondo oscuro semitransparente */
+    backdrop-filter: blur(14px) saturate(1.4);         /* Efecto "vidrio": difumina lo que pasa por detrás */
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); /* Lo mismo para Safari/iPhone */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);       /* Sombra hacia abajo para separarla del contenido */
 }
 
+/* Línea de acento inferior: raya celeste que se desvanece hacia los lados */
+.site-header::after {
+    content: "";            /* Necesario para que el pseudo-elemento exista */
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;           /* Justo sobre el borde inferior */
+    height: 2px;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(94, 200, 255, 0.9),
+            transparent);
+    opacity: 0.7;
+    pointer-events: none;   /* No bloquea clics */
+}
+
+/* Contenedor del texto junto al logo ("LAVADO · ASPIRADO · DETAILING") */
 .marca-texto {
-    min-width: 0;
+    flex: 1;            /* Ocupa todo el espacio sobrante al lado del logo */
+    min-width: 0;       /* Permite que se achique sin desbordar */
     color: #fff;
+    text-align: center;
 }
 
+/* Texto con efecto neón celeste que "respira" */
 .marca-texto small {
     color: #4e91ed;
     display: block;
-    margin-bottom: 4px;
-    font-size: clamp(.55rem, 2vw, .64rem);
-    letter-spacing: .14em;
-    opacity: .8;
+    margin: 0;
+    font-size: clamp(.7rem, 2.6vw, .95rem); /* Tamaño adaptable: mínimo .7rem, ideal 2.6% del ancho, máximo .95rem */
+    font-weight: 700;
+    line-height: 1.6;
+    letter-spacing: .16em;                  /* Letras separadas */
+    animation: neon-celeste 3s ease-in-out infinite; /* Repite la animación de brillo para siempre */
 }
 
+/* Animación del neón: alterna entre celeste y blanco con resplandor */
+@keyframes neon-celeste {
+
+    0%,
+    100% {
+        color: #5ec8ff;
+        text-shadow:                         /* Varias sombras = halo de luz */
+            0 0 4px rgba(94, 200, 255, .8),
+            0 0 10px rgba(94, 200, 255, .6),
+            0 0 18px rgba(78, 145, 237, .5);
+    }
+
+    50% {
+        color: #ffffff;
+        text-shadow:
+            0 0 4px rgba(255, 255, 255, .9),
+            0 0 10px rgba(94, 200, 255, .8),
+            0 0 22px rgba(94, 200, 255, .6);
+    }
+}
+
+/* Título con letra cursiva (actualmente no se usa en Header.tsx) */
 .marca h1 {
     margin: 0;
     color: #fff;
     font-family: 'Great Vibes', Georgia, cursive;
     font-size: clamp(1.35rem, 5vw, 2.3rem);
     line-height: 1.05;
-    overflow-wrap: break-word;
+    overflow-wrap: break-word; /* Corta palabras largas para que no se salgan */
 }
 
+/* Contenido centrado del header: marca a la izquierda, botón a la derecha */
 .header-container {
     max-width: 580px;
-    margin: 0 auto;
+    margin: 0 auto;                                 /* Centra el contenedor */
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;     /* Columna 1 flexible (marca), columna 2 al ancho del botón */
     align-items: center;
     column-gap: 16px;
 }
 
+/* Logo + texto en fila */
 .marca {
     display: flex;
     gap: 14px;
     align-items: center;
 }
 
+/* Logo de Urban Drive */
 .logo {
-    width: 74px;
+    display: block;
     height: 74px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    object-fit: cover;
-    background: rgba(0, 255, 255, 0);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    letter-spacing: .04em;
+    width: auto;           /* Mantiene la proporción de la imagen */
+    flex-shrink: 0;        /* Nunca se achica */
+    object-fit: contain;   /* Se ve completo, sin recortes */
+    filter: drop-shadow(0 4px 12px rgba(78, 145, 237, 0.35)); /* Sombra azul que sigue la forma del logo */
+    transition: transform 300ms ease;
 }
 
+/* Al pasar el mouse el logo crece un poco y gira levemente */
+.logo:hover {
+    transform: scale(1.04) rotate(-2deg);
+}
+
+/* Botón "Seguir reserva" */
 .ver-pedido {
-    grid-column: 2;
+    grid-column: 2;        /* Va en la columna derecha del grid */
     grid-row: 1;
     min-width: 112px;
-    min-height: 44px;
+    min-height: 44px;      /* 44px = tamaño mínimo recomendado para tocar con el dedo */
     padding: 11px 18px;
     border: 0;
-    border-radius: 13px;
-    background: #026be3;
+    border-radius: 999px;  /* Forma de píldora */
+    background: linear-gradient(135deg, #3a8bff 0%, #026be3 55%, #0150b0 100%); /* Degradado azul */
     color: #ffffff;
     font: inherit;
     font-weight: 700;
-    white-space: nowrap;
+    letter-spacing: 0.02em;
+    white-space: nowrap;   /* El texto no se parte en dos líneas */
     cursor: pointer;
-    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
-    position: relative;
-    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(2, 107, 227, 0.35);
+    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    position: relative;    /* Referencia para posicionar el reflejo (::before/::after) */
+    overflow: hidden;      /* Oculta el reflejo cuando está fuera del botón */
 }
 
+/* Pulso suave cuando hay una reserva pendiente: un anillo azul que se expande */
+.ver-pedido--activo:not(:disabled) {
+    animation: pulso-reserva 2.4s ease-in-out infinite;
+}
+
+/* El anillo crece de 0 a 8px mientras se vuelve transparente */
+@keyframes pulso-reserva {
+
+    0%,
+    100% {
+        box-shadow: 0 6px 18px rgba(2, 107, 227, 0.35), 0 0 0 0 rgba(58, 139, 255, 0.55);
+    }
+
+    50% {
+        box-shadow: 0 6px 18px rgba(2, 107, 227, 0.35), 0 0 0 8px rgba(58, 139, 255, 0);
+    }
+}
+
+/* Franja de luz diagonal (el "reflejo") que cruza el botón.
+   Parte escondida a la izquierda del botón. */
 .ver-pedido::before,
 .ver-pedido::after {
     content: '';
     position: absolute;
     top: -80%;
-    left: -60%;
+    left: -60%;            /* Fuera del botón, a la izquierda */
     width: 36%;
     height: 260%;
     background: linear-gradient(100deg,
             transparent,
             rgba(255, 255, 255, .65),
             transparent);
-    transform: rotate(25deg);
+    transform: rotate(25deg); /* Inclinada */
     pointer-events: none;
 }
 
+/* El reflejo cruza una vez cuando el botón se activa (al agregar la primera reserva) */
 .ver-pedido--activo::before {
     animation: reflejo 700ms ease;
 }
 
+/* Al pasar el mouse: sube un poco, se aclara y la sombra crece */
 .ver-pedido:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(74, 29, 43, .24);
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 10px 24px rgba(2, 107, 227, 0.5);
 }
 
+/* Al pasar el mouse el reflejo cruza el botón */
 .ver-pedido:hover:not(:disabled)::after {
     animation: reflejo 700ms ease;
 }
 
+/* Mueve el reflejo de la izquierda a la derecha del botón */
 @keyframes reflejo {
     from {
         left: -60%;
@@ -116,37 +205,51 @@ header {
     }
 }
 
+/* Contorno al navegar con teclado */
 .ver-pedido:focus-visible {
     outline: 3px solid #067eba;
     outline-offset: 3px;
 }
 
+/* Botón desactivado (todavía no hay reservas): gris y discreto */
 .ver-pedido:disabled {
-    background: #555d66;
-    color: #c3ccd9;
+    background: rgba(255, 255, 255, 0.06);
+    color: #8d9bad;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: none;
-    cursor: not-allowed;
+    cursor: not-allowed;   /* Cursor de "prohibido" */
 }
 
+/* Si el usuario pidió reducir el movimiento en su sistema, se quitan las animaciones */
 @media (prefers-reduced-motion: reduce) {
+
+    .ver-pedido--activo:not(:disabled),
     .ver-pedido--activo::before,
     .ver-pedido:hover:not(:disabled)::after {
         animation: none;
     }
+
+    .marca-texto small {
+        animation: none;
+        color: #5ec8ff;
+    }
 }
 
+/* Tablets (768px o más): el contenido del header puede ser más ancho */
 @media (min-width:768px) {
     .header-container {
         max-width: 680px;
     }
 }
 
+/* Computadores (1024px o más): aún más ancho */
 @media (min-width:1024px) {
     .header-container {
         max-width: 900px;
     }
 }
 
+/* Celulares pequeños (480px o menos): todo más compacto */
 @media (max-width:480px) {
     .header-container {
         column-gap: 10px;
@@ -157,8 +260,11 @@ header {
     }
 
     .logo {
-        width: 58px;
-        height: 58px;
+        height: 52px;
+    }
+
+    .marca-texto small {
+        letter-spacing: .08em;
     }
 
     .ver-pedido {

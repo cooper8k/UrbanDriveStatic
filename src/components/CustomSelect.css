@@ -1,0 +1,229 @@
+/* =========================================================
+   CustomSelect.css — Lista desplegable personalizada
+   (reemplaza al <select> nativo, cuya lista no se puede estilizar)
+
+   Los colores usan las variables del modal de reserva (--booking-*).
+   El segundo valor en var(..., valor) es el color de respaldo
+   por si el componente se usa fuera del modal.
+   ========================================================= */
+
+/* Envuelve el botón y la lista; es la referencia para posicionar la lista debajo */
+.custom-select__control {
+    position: relative;
+}
+
+/* ===== Botón que abre la lista ===== */
+.custom-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Texto a la izquierda, flecha a la derecha */
+    gap: 12px;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid var(--booking-border, rgba(255, 255, 255, 0.09));
+    border-radius: 14px;
+    background: var(--booking-surface, #1a2129);
+    color: var(--booking-text, #ffffff);
+    font-weight: 400;
+    text-align: left;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+/* Fondo un poco más claro al pasar el mouse */
+.custom-select__trigger:hover {
+    background: var(--booking-surface-hover, #202933);
+}
+
+/* Lista abierta o navegando con teclado: borde azul y halo azul alrededor */
+.custom-select.is-open .custom-select__trigger,
+.custom-select__trigger:focus-visible {
+    outline: none;
+    border-color: var(--booking-accent, #4e91ed);
+    box-shadow: 0 0 0 4px rgba(78, 145, 237, 0.2); /* Sombra sin desenfoque = anillo de 4px */
+}
+
+/* Campo obligatorio sin completar: borde rojizo */
+.custom-select.has-error .custom-select__trigger {
+    border-color: rgba(255, 130, 145, 0.7);
+}
+
+/* Texto de ayuda ("Selecciona...") en gris cuando no hay nada elegido */
+.custom-select__trigger.is-placeholder .custom-select__value {
+    color: var(--booking-muted, #9eabbb);
+}
+
+/* Valor elegido (ícono + texto). Si es muy largo se corta con "..." */
+.custom-select__value {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;       /* Muestra "..." si no cabe */
+    white-space: nowrap;
+}
+
+/* Flecha hacia abajo (dibujada con SVG) */
+.custom-select__chevron {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    fill: none;                    /* Solo el trazo, sin relleno */
+    stroke: var(--booking-accent, #4e91ed);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 220ms ease;
+}
+
+/* Con la lista abierta la flecha gira hacia arriba */
+.custom-select.is-open .custom-select__chevron {
+    transform: rotate(180deg);
+}
+
+/* Campo oculto: invisible, pero permite que el formulario siga
+   validando "campo obligatorio" como un <select required> */
+.custom-select__native {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;          /* No se puede tocar */
+}
+
+/* ===== Lista desplegable ===== */
+.custom-select__list {
+    position: absolute;
+    top: calc(100% + 8px);         /* Justo debajo del botón, con 8px de separación */
+    left: 0;
+    right: 0;                      /* Mismo ancho que el botón */
+    z-index: 8;                    /* Por encima de los pasos y de la barra fija inferior */
+    display: grid;
+    gap: 4px;
+    max-height: 280px;             /* Si hay muchas opciones, aparece scroll */
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid rgba(78, 145, 237, 0.3);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #1d2530, #161c23);
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.55),   /* Sombra grande: parece que flota */
+        0 0 0 1px rgba(0, 0, 0, 0.2);
+    animation: custom-select-in 180ms cubic-bezier(.2, .9, .3, 1.1); /* Aparece con un pequeño rebote */
+    transform-origin: top center;  /* La animación crece desde arriba */
+    scrollbar-width: thin;         /* Barra de scroll delgada (Firefox) */
+    scrollbar-color: rgba(78, 145, 237, 0.4) transparent;
+}
+
+/* La lista recibe el foco para el teclado, pero sin mostrar contorno
+   (la opción activa ya se resalta) */
+.custom-select__list:focus {
+    outline: none;
+}
+
+/* Animación de entrada: baja un poco y aparece */
+@keyframes custom-select-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ===== Opción de la lista ===== */
+.custom-select__option {
+    display: flex;
+    align-items: center;           /* Ícono, texto, precio y ✓ en fila */
+    gap: 10px;
+    min-height: 46px;              /* Cómoda de tocar con el dedo */
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: var(--booking-text, #ffffff);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+/* Opción bajo el mouse o seleccionada con las flechas del teclado */
+.custom-select__option.is-active {
+    background: rgba(78, 145, 237, 0.14);
+    border-color: rgba(78, 145, 237, 0.3);
+}
+
+/* Opción actualmente elegida: fondo azul en degradado */
+.custom-select__option.is-selected {
+    background:
+        linear-gradient(135deg,
+            rgba(78, 145, 237, 0.26),
+            rgba(78, 145, 237, 0.08));
+    border-color: rgba(78, 145, 237, 0.55);
+}
+
+/* Emoji de la opción (🚗, 🌅, ⭐...) */
+.custom-select__icon {
+    flex-shrink: 0;
+    font-size: 1.05rem;
+}
+
+/* Texto de la opción: ocupa el espacio sobrante */
+.custom-select__label {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Etiqueta a la derecha (precio, "Desde $20.000"...) */
+.custom-select__hint {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #9cc3f7;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Marca ✓: oculta y pequeña por defecto */
+.custom-select__check {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--booking-accent, #4e91ed);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 150ms ease, transform 150ms ease;
+}
+
+/* En la opción elegida el ✓ aparece */
+.custom-select__option.is-selected .custom-select__check {
+    opacity: 1;
+    transform: none;
+}
+
+/* Si el usuario pidió reducir el movimiento: sin animaciones */
+@media (prefers-reduced-motion: reduce) {
+    .custom-select__list {
+        animation: none;
+    }
+
+    .custom-select__chevron,
+    .custom-select__check {
+        transition: none;
+    }
+}

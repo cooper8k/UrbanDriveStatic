@@ -1,42 +1,58 @@
+/* =========================================================
+   App.css — Estilos globales que afectan a toda la página
+   ========================================================= */
+
+/* Variables de color reutilizables en todo el sitio */
 :root {
-  --ac: #11c0f1;
-  --fondo: #fff7fa;
+  --ac: #11c0f1;     /* Celeste usado para el contorno de foco (navegación con teclado) */
+  --fondo: #fff7fa;  /* Color de respaldo del fondo si la imagen no carga */
 }
 
+/* Reinicio general: todos los elementos parten sin márgenes ni rellenos,
+   y "border-box" hace que el ancho incluya el borde y el relleno
+   (así un elemento de 100px mide 100px aunque tenga padding). */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* Fondo de toda la página: foto del auto con una capa oscura encima
+   para que el texto blanco se lea bien. */
 body {
   min-height: 100vh;
   background-color: var(--fondo);
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.844), rgba(10, 18, 25, 0.86)),
-    url('./assets/fondoBody.jpg');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
+    linear-gradient(rgba(0, 0, 0, 0.844), rgba(10, 18, 25, 0.86)), /* Capa oscura semitransparente */
+    url('./assets/fondoBody.jpg');                                  /* Foto de fondo */
+  background-position: center;     /* Centra la foto */
+  background-repeat: no-repeat;    /* No la repite como mosaico */
+  background-size: cover;          /* La estira para cubrir toda la pantalla sin deformarla */
+  background-attachment: fixed;    /* La foto queda quieta al hacer scroll (efecto parallax) */
 }
 
+/* Reinicio de botones: quita el estilo gris por defecto del navegador
+   para que cada botón se diseñe desde cero. */
 button {
-  font: inherit;
-  color: inherit;
+  font: inherit;       /* Usa la misma fuente que el texto que lo rodea */
+  color: inherit;      /* Usa el mismo color de texto que su contenedor */
   background: none;
   border: none;
-  cursor: pointer;
+  cursor: pointer;     /* Muestra la manito al pasar el mouse */
 }
 
+/* Contorno visible solo cuando se navega con teclado (Tab),
+   no al hacer clic con el mouse. Importante para accesibilidad. */
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: 3px solid var(--ac);
-  outline-offset: 2px;
+  outline-offset: 2px; /* Separa el contorno 2px del elemento */
 }
 
+/* Estilo base de campos de texto, listas y áreas de texto.
+   (Los del modal de reserva lo sobrescriben con su propio diseño oscuro.) */
 input[type=text],
 select,
 textarea {
@@ -44,11 +60,12 @@ textarea {
   font: inherit;
   padding: 12px;
   border: 1.5px solid #f3d9e3;
-  border-radius: 12px;
+  border-radius: 12px;  /* Esquinas redondeadas */
   background: #fff;
   color: inherit;
 }
 
+/* Área de texto: alto mínimo y solo se puede agrandar verticalmente */
 textarea {
   min-height: 56px;
   resize: vertical;
