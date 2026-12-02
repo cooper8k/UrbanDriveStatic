@@ -83,13 +83,18 @@
 }
 
 /* Campo oculto: invisible, pero permite que el formulario siga
-   validando "campo obligatorio" como un <select required> */
-.custom-select__native {
+   validando "campo obligatorio" como un <select required>.
+   Se usa ".custom-select .custom-select__native" (dos clases) para ganarle
+   a reglas generales como ".booking-field input { width: 100% }", que lo
+   estiraban a todo el ancho y provocaban scroll horizontal en el modal. */
+.custom-select .custom-select__native {
     position: absolute;
     bottom: 0;
     left: 50%;
     width: 1px;
+    min-width: 0;
     height: 1px;
+    min-height: 0;
     padding: 0;
     border: 0;
     opacity: 0;
