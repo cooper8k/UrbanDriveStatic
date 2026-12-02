@@ -1,0 +1,6 @@
+# Reglas de caché para Cloudflare (Workers Static Assets / Pages).
+# Los archivos de /assets/ llevan un código único en el nombre (ej. fondo-960-AbC123.webp)
+# que Vite cambia cada vez que el archivo cambia. Por eso el navegador puede guardarlos
+# por 1 año sin volver a preguntar al servidor.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -5,7 +5,7 @@
 /* Variables de color reutilizables en todo el sitio */
 :root {
   --ac: #11c0f1;     /* Celeste usado para el contorno de foco (navegación con teclado) */
-  --fondo: #fff7fa;  /* Color de respaldo del fondo si la imagen no carga */
+  --fondo: #0d1116;  /* Color de respaldo mientras la imagen carga (oscuro, para no mostrar un destello blanco) */
 }
 
 /* Reinicio general: todos los elementos parten sin márgenes ni rellenos,
@@ -18,17 +18,28 @@
 }
 
 /* Fondo de toda la página: foto del auto con una capa oscura encima
-   para que el texto blanco se lea bien. */
+   para que el texto blanco se lea bien.
+   Celulares: versión de 960px (~57 KB). Pantallas grandes: 1920px (~172 KB).
+   (La foto original fondoBody.jpg pesaba 11 MB y hacía muy lenta la carga.) */
 body {
   min-height: 100vh;
   background-color: var(--fondo);
   background-image:
     linear-gradient(rgba(0, 0, 0, 0.844), rgba(10, 18, 25, 0.86)), /* Capa oscura semitransparente */
-    url('./assets/fondoBody.jpg');                                  /* Foto de fondo */
+    url('./assets/fondo-960.webp');                                 /* Foto de fondo liviana (celular) */
   background-position: center;     /* Centra la foto */
   background-repeat: no-repeat;    /* No la repite como mosaico */
   background-size: cover;          /* La estira para cubrir toda la pantalla sin deformarla */
   background-attachment: fixed;    /* La foto queda quieta al hacer scroll (efecto parallax) */
+}
+
+/* Pantallas de más de 960px: foto en mayor resolución */
+@media (min-width: 961px) {
+  body {
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.844), rgba(10, 18, 25, 0.86)),
+      url('./assets/fondo-1920.webp');
+  }
 }
 
 /* Reinicio de botones: quita el estilo gris por defecto del navegador
