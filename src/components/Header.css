@@ -13,8 +13,11 @@
             rgba(78, 145, 237, 0.16),
             transparent 70%),
         rgba(18, 22, 28, 0.82);               /* Fondo oscuro semitransparente */
+    /* Importante: primero la versión con prefijo y DESPUÉS la estándar.
+       Al compilar (npm run build) Vite deja solo la última; si la última
+       fuera la -webkit-, Chrome/Edge perderían el efecto. */
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); /* Safari/iPhone */
     backdrop-filter: blur(14px) saturate(1.4);         /* Efecto "vidrio": difumina lo que pasa por detrás */
-    -webkit-backdrop-filter: blur(14px) saturate(1.4); /* Lo mismo para Safari/iPhone */
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);       /* Sombra hacia abajo para separarla del contenido */
 }
