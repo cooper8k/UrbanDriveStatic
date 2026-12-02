@@ -85,6 +85,8 @@ export const services: Service[] = [
         price: 'Próximamente',
         image: pulidoFocos,
     },
+
+    /*
     {
         title: 'Servicio a domicilio',
         description:
@@ -94,4 +96,7 @@ export const services: Service[] = [
 
         // image: '/images/servicio-domicilio.jpg',
     },
+    
+    */
+
 ]

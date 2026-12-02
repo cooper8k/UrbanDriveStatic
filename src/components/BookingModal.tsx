@@ -271,10 +271,14 @@ function BookingModal({
         }).join('\n')
         const message = [
             'Hola, quiero solicitar este horario en UrbanDrive:',
-            details,
-            `Lugar: ${destination}`,
+
             `Fecha: ${date}`,
             `Horario: ${schedulePeriod}`,
+            `Lugar: ${destination}`,
+            ' ',
+            details,
+            ' ',
+
             `Pago: ${paymentMethod === 'transfer' ? 'Transferencia' : 'Efectivo'}`,
             `Nombre: ${customerName}`,
             comment ? `Comentario: ${comment}` : '',
